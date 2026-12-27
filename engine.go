@@ -9,7 +9,7 @@ import (
 	"slices"
 )
 
-const version = "1.2.1"
+const version = "1.2.2"
 
 type decision struct {
 	authorization
@@ -197,8 +197,9 @@ func (a *audit) execute(project, op string, raw []byte) any {
 
 const help = `Lauren Security Intelligence — Go
 lauren version | catalog | demo | skill
-lauren audit CAMINHO [--depth standard|deep|expert] [--format text|json]
+lauren audit CAMINHO [--depth standard|deep|expert] [--format text|json] [--no-banner]
   [--state DIR] [--audit ID] [--resume] [--provider openai|ollama --model NOME --allow-ai]
+Em terminal de texto, --no-banner oculta o escudo e NO_COLOR=1 desativa as cores.
 Somente projeto local autorizado. Sem rede por padrão. IA opcional para priorizar controles.
 lauren OPERAÇÃO --project RAIZ --state DIRETÓRIO_PRIVADO --audit ID
 JSON em stdin. Sem entrada vale {}. Ações de leitura não executam o projeto.

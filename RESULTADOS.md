@@ -1,5 +1,13 @@
 # Resultados de laboratório
 
+## CLI Go na versão 1.2.2
+
+Em Linux x86-64 com Go 1.26.12, os 38 testes Go de nível superior cobriram 1.377 de 1.377 instruções do pacote principal e 1 de 1 em `cmd/lauren`. A contagem bruta do perfil `-covermode=atomic` mede a execução dos testes Go.
+
+- `TestAuditBanner` conferiu o escudo, a versão, a retomada, as cores e a supressão do desenho em saídas de automação.
+- O executável rodou em um pseudoterminal com os três arquivos sintéticos do [exemplo da CLI](examples/audit-cli.md). O escudo apareceu na abertura e na retomada, inclusive em modo monocromático. Foi omitido com `--no-banner`, `TERM=dumb`, `stderr` em pipe e `--format json`.
+- O relatório JSON continuou idêntico após a retomada, com 10 itens processados, 4 `PASSED`, 6 `NEEDS_REVIEW` e nenhum achado confirmado.
+
 ## CLI Go na versão 1.2.1
 
 Em Linux x86-64 com Go 1.26.12, os 37 testes Go de nível superior cobriram 1.360 de 1.360 instruções do pacote principal e 1 de 1 em `cmd/lauren`. O perfil foi conferido por contagem bruta com `-covermode=atomic`. Essa métrica descreve a execução do código Go durante os testes, sem medir a cobertura de segurança de um projeto.

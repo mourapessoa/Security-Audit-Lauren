@@ -15,7 +15,7 @@ import (
 
 type options struct {
 	Project, State, ID, Depth, Format, Provider, Model string
-	Resume, AllowAI                                    bool
+	Resume, AllowAI, NoBanner                          bool
 }
 
 func parseAudit(args []string) options {
@@ -30,6 +30,7 @@ func parseAudit(args []string) options {
 	f.StringVar(&o.Provider, "provider", "off", "")
 	f.StringVar(&o.Model, "model", "", "")
 	f.BoolVar(&o.Resume, "resume", false, "")
+	f.BoolVar(&o.NoBanner, "no-banner", false, "")
 	f.BoolVar(&o.AllowAI, "allow-ai", false, "")
 	require(f.Parse(args[1:]) == nil && f.NArg() == 0, "Opção inválida. Consulte lauren --help.")
 	o.Depth = strings.ToUpper(o.Depth)
@@ -174,8 +175,9 @@ func (p progress) display(w io.Writer, interactive bool) {
 }
 
 func (r *localRun) run(ctx context.Context, transport http.RoundTripper, live io.Writer) object {
-	fmt.Fprintf(live, "Lauren · %s · Inventário local\n", r.ID)
 	interactive := isTerminal(live)
+	r.banner(live, interactive)
+	fmt.Fprintf(live, "Lauren · %s · Inventário local\n", r.ID)
 	if r.Provider != "off" {
 		fmt.Fprintln(live, "Priorização opcional com", r.Provider, "· até 15 s")
 	}

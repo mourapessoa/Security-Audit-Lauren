@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2
+
+- Embed the Lauren shield in the Go executable. Interactive text audits show the CLI version and distinguish a new audit from a resumed one.
+- Honor `NO_COLOR` and add `--no-banner`. Keep the shield off stdout, JSON runs, redirected diagnostics and dumb terminals.
+- Preserve the existing checkpoint format. Resume an audit with the version that started it.
+
 ## 1.2.1
 
 - Revalidate the complete list of relative files inside the Python adapter before any copy. Use directory descriptors for both ends and create private files exclusively.

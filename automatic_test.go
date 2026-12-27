@@ -242,3 +242,38 @@ func TestLiveDashboard(t *testing.T) {
 		t.Fatal("plain text fallback")
 	}
 }
+
+func TestAuditBanner(t *testing.T) {
+	t.Setenv("NO_COLOR", "1")
+	o := parseAudit([]string{"."})
+	render := func(o options, interactive bool) string {
+		var b strings.Builder
+		o.banner(&b, interactive)
+		return b.String()
+	}
+	plain := render(o, true)
+	for _, part := range []string{"▄█▄         LAUREN  //  SECURITY AUDIT", "▀█▄  ██████ ▄█▀", "versão   v" + version, "nova auditoria", "somente leitura"} {
+		if !strings.Contains(plain, part) {
+			t.Fatalf("missing %q in %q", part, plain)
+		}
+	}
+	if strings.Contains(plain, "\x1b") || render(o, false) != "" {
+		t.Fatal("NO_COLOR or non-interactive output")
+	}
+	t.Setenv("NO_COLOR", "")
+	colored := render(o, true)
+	if !strings.HasPrefix(colored, "\x1b[92m") || !strings.Contains(colored, "\x1b[96mLAUREN") ||
+		!strings.HasSuffix(colored, "\x1b[0m\n\n") ||
+		strings.NewReplacer("\x1b[92m", "", "\x1b[96m", "", "\x1b[0m", "").Replace(colored) != plain {
+		t.Fatalf("unexpected color rendering: %q", colored)
+	}
+	resume := parseAudit([]string{".", "--audit", "demo", "--resume"})
+	if got := render(resume, true); !strings.Contains(got, "retomada") || strings.Contains(got, "nova auditoria") {
+		t.Fatal(got)
+	}
+	for _, args := range [][]string{{".", "--no-banner"}, {".", "--format", "json"}} {
+		if got := render(parseAudit(args), true); got != "" {
+			t.Fatalf("unexpected banner for %v: %q", args, got)
+		}
+	}
+}

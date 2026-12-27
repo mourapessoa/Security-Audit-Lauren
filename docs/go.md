@@ -6,8 +6,8 @@ A revisão usa um supervisor local e o agente que já atende ao desenvolvedor. V
 
 | Ambiente | Entrega | Verificação |
 | --- | --- | --- |
-| Linux x86-64 sem toolchain | [Executável e SKILL.md](../dist/lauren-go-1.2.1-linux-amd64.zip) | [SHA-256](../dist/lauren-go-1.2.1-linux-amd64.zip.sha256) |
-| Compilação controlada, Go 1.25+ em Linux | [Fontes Go, testes e catálogos](../dist/lauren-go-1.2.1-source.zip) | [SHA-256](../dist/lauren-go-1.2.1-source.zip.sha256) |
+| Linux x86-64 sem toolchain | [Executável e SKILL.md](../dist/lauren-go-1.2.2-linux-amd64.zip) | [SHA-256](../dist/lauren-go-1.2.2-linux-amd64.zip.sha256) |
+| Compilação controlada, Go 1.25+ em Linux | [Fontes Go, testes e catálogos](../dist/lauren-go-1.2.2-source.zip) | [SHA-256](../dist/lauren-go-1.2.2-source.zip.sha256) |
 
 Baixe a versão e o checksum em uma estação autorizada. Compare com uma cópia de confiança, verifique a integridade e extraia para uma pasta privada. Para a versão pronta, o executável é `lauren` e a entrada é `security-audit/SKILL.md`. A extração pode exigir restaurar a permissão de execução. Guarde a pasta da Skill no diretório de Skills do usuário fora do repositório, como `$HOME/.agents/skills/security-audit/`, se o host permitir. Evite duas cópias ativas de mesmo nome. Configure o caminho aprovado do binário para o agente.
 
@@ -34,6 +34,8 @@ Com o executável no `PATH`, use `lauren audit .` na raiz do projeto autorizado.
 3. **Avaliação.** O mesmo Planner do fluxo supervisionado distribui os itens. Há oito [controles locais](../.agents/skills/security-audit/references/vulnerability-checklist.md) para o recorte, artefatos de teste, CODEOWNERS, CI, SECURITY.md, cabeçalhos Go, estrutura mínima de manifestos e presença de arquivos de resolução. Cada item aplicável registra uma evidência de metadados. Um manifesto inválido, um arquivo ausente ou uma amostra incompleta requer revisão. Avalie as convenções do workspace antes de concluir que existe um problema.
 4. **Relatório.** `processed` inclui itens inconclusivos. `reviewed` soma `PASSED` e `FAILED`. O modo automático só concede `PASSED` a critérios objetivos comprovados. Questões de negócio, segurança em execução e testes sem prova ficam em `NEEDS_REVIEW` com recomendação. O encerramento do ciclo é independente do tratamento de achados. O fluxo supervisionado pode registrar um achado com evidências e acompanhar a correção até o reteste.
 
+O executável inclui o [escudo da Lauren](../examples/audit-cli.md#escudo-no-terminal). Em um terminal interativo, `lauren audit .` mostra a versão e indica se a auditoria é nova ou retomada. Use `NO_COLOR=1` para manter o desenho sem cores ou `--no-banner` para ocultá-lo. O escudo é omitido com `--format json`, `TERM=dumb` ou `stderr` em arquivo ou pipe.
+
 O painel atualiza `stderr` depois de cada gravação. Em um terminal interativo há uma barra de progresso. Em CI ou com `TERM=dumb` sai uma linha por item. `stdout` recebe o relatório em texto ou JSON. O código de saída 0 indica relatório produzido, inclusive com pendências. O código 2 indica interrupção ou parâmetros recusados.
 
 ### Estado, retomada e limites
@@ -44,7 +46,7 @@ lauren audit . --audit entrega-42 --resume
 lauren report --project . --state "$HOME/.lauren" --audit entrega-42
 ```
 
-O ID automático aparece na primeira linha do painel. A opção `--state DIR` substitui `~/.lauren`. Escolha uma pasta privada local 0700 fora do projeto, com diretório pai existente. Grave também qualquer redirecionamento do relatório fora da árvore analisada. Cada resultado, com evidências e eventos, é gravado atomicamente. Após interrupção use a mesma versão, raiz, ID e diretório de estado. A retomada confere o inventário, reutiliza a ordem original e pula os itens já gravados. Uma mudança detectada exige novo ID. Se um operador pausou o estado, use o protocolo de retomada autorizado antes de continuar. `report` pode recuperar o registro anterior mesmo após mudanças nos arquivos.
+O ID automático aparece na linha `Inventário local` do painel. A opção `--state DIR` substitui `~/.lauren`. Escolha uma pasta privada local 0700 fora do projeto, com diretório pai existente. Grave também qualquer redirecionamento do relatório fora da árvore analisada. Cada resultado, com evidências e eventos, é gravado atomicamente. Após interrupção use a mesma versão, raiz, ID e diretório de estado. A retomada confere o inventário, reutiliza a ordem original e pula os itens já gravados. Uma mudança detectada exige novo ID. Se um operador pausou o estado, use o protocolo de retomada autorizado antes de continuar. `report` pode recuperar o registro anterior mesmo após mudanças nos arquivos.
 
 - Até 25.000 entradas visitadas, incluindo a raiz, com 2 MiB por arquivo lido e 32 MiB totais de conteúdo. Falhas de leitura e o limite de entradas aparecem no relatório e suspendem aprovações automáticas.
 - Lê conteúdo apenas de fontes `.go` para cabeçalhos e de `go.mod`, `package.json`, `composer.json`, `Cargo.toml`, `pyproject.toml`, `requirements.txt`, `pom.xml`, `build.gradle` e `build.gradle.kts` para sinais e verificações de formato quando suportadas. A impressão do inventário considera nome, tamanho e data dos arquivos incluídos, mais o hash dos conteúdos lidos. Um arquivo analisado só por metadados pode mudar sem alterar esses indicadores.

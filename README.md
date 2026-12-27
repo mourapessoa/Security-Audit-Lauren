@@ -48,11 +48,11 @@ python3 -B examples/run.py authorization-matrix
 
 ### Skills para o Codex
 
-Use Git, Node.js 22.20+ e npm. Na pasta em que deseja instalar as Skills, confira a origem e os arquivos que serão copiados. O primeiro comando lista as opções e o segundo instala as duas Skills da [versão v1.2.1](https://github.com/mourapessoa/Security-Audit-Lauren/tree/v1.2.1).
+Use Git, Node.js 22.20+ e npm. Na pasta em que deseja instalar as Skills, confira a origem e os arquivos que serão copiados. O primeiro comando lista as opções e o segundo instala as duas Skills da [versão v1.2.2](https://github.com/mourapessoa/Security-Audit-Lauren/tree/v1.2.2).
 
 ```sh
 npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren --list
-npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.2.1 \
+npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.2.2 \
   --skill security-audit --skill secure-code \
   --agent codex --project --copy
 ```
@@ -79,7 +79,7 @@ Se o plano de infraestrutura omitir a política efetiva do bucket, o revisor reg
 
 ### CLI Go para Linux x86-64
 
-Baixe o [executável e a Skill](dist/lauren-go-1.2.1-linux-amd64.zip), confira o [SHA-256](dist/lauren-go-1.2.1-linux-amd64.zip.sha256) e extraia fora do projeto. Inclua a pasta no `PATH` ou use o caminho absoluto. O binário funciona sem Python, Node.js ou compilador. A instalação via `npx skills` e a distribuição da CLI são independentes. Há também [fontes para compilar offline](dist/lauren-go-1.2.1-source.zip).
+Baixe o [executável e a Skill](dist/lauren-go-1.2.2-linux-amd64.zip), confira o [SHA-256](dist/lauren-go-1.2.2-linux-amd64.zip.sha256) e extraia fora do projeto. Inclua a pasta no `PATH` ou use o caminho absoluto. O binário funciona sem Python, Node.js ou compilador. A instalação via `npx skills` e a distribuição da CLI são independentes. Há também [fontes para compilar offline](dist/lauren-go-1.2.2-source.zip).
 
 Experimente primeiro com dados fictícios.
 
@@ -92,6 +92,8 @@ Para a triagem, abra a raiz de um projeto cuja **árvore inteira** você tem aut
 ```sh
 lauren audit .
 ```
+
+Em um terminal interativo, a CLI abre com o [escudo da Lauren](examples/audit-cli.md#escudo-no-terminal), a versão e o modo da auditoria. Use `NO_COLOR=1 lauren audit .` para ver o escudo sem cores ou `lauren audit . --no-banner` para ir direto ao painel. O escudo fica fora do relatório e é omitido com `--format json` ou quando `stderr` está redirecionado.
 
 O comando identifica linguagens e indícios de frameworks, seleciona controles com justificativas e salva cada resultado em `~/.lauren`. Acompanhe o progresso em `stderr` e receba o relatório em `stdout`. Para uma revisão limitada a arquivos específicos, use o [protocolo supervisionado](.agents/skills/security-audit/references/go-only.md). Em projetos exclusivos Go, a política `go-only` restringe os arquivos aceitos.
 
@@ -287,7 +289,7 @@ O [ensaio de capacidade](RESULTADOS.md#medição-de-capacidade) processou 10.000
 | Escolher a Skill e o escopo | [Desenvolvimento seguro](.agents/skills/secure-code/SKILL.md) · [Auditoria](.agents/skills/security-audit/SKILL.md) · [Roteamento por tarefa](docs/capabilities.md) |
 | Planejar e validar o retorno do especialista | [Planner e contratos](.agents/skills/security-audit/references/planner-loop.md) · [Perfis dos Workers](.agents/skills/security-audit/agents/workers/) · [Contrato de execução](.agents/skills/security-audit/references/runtime.json) |
 | Relacionar fontes, achados e retestes | [Dual Graph](.agents/skills/security-audit/references/dual-graph.md) · [Evidências](.agents/skills/security-audit/references/evidence-management.md) · [Severidade](.agents/skills/security-audit/references/severity-classification.md) |
-| Conferir implementação e limitações | [Arquitetura](.agents/skills/security-audit/references/architecture.md) · [Cobertura Go](RESULTADOS.md#cli-go-na-versão-121) · [Pendências](CHECKLIST.md) · [Contribuição](CONTRIBUTING.md) |
+| Conferir implementação e limitações | [Arquitetura](.agents/skills/security-audit/references/architecture.md) · [Cobertura Go](RESULTADOS.md#cli-go-na-versão-122) · [Pendências](CHECKLIST.md) · [Contribuição](CONTRIBUTING.md) |
 
 Para acompanhar uma tarefa do `init` aos relatórios, abra o [roteiro de revisão supervisionada de uma API](examples/supervised-audit.md). O exemplo inclui o pacote do Worker e uma resposta JSON fictícia.
 
@@ -348,7 +350,7 @@ dist/                         Distribuições versionadas e checksums
 
 ### Distribuição
 
-[Plugin 1.2.1 em ZIP](dist/lauren-security-intelligence-1.2.1.zip) · [SHA-256](dist/lauren-security-intelligence-1.2.1.zip.sha256) · [Histórico de versões](CHANGELOG.md)
+[Plugin 1.2.2 em ZIP](dist/lauren-security-intelligence-1.2.2.zip) · [SHA-256](dist/lauren-security-intelligence-1.2.2.zip.sha256) · [Histórico de versões](CHANGELOG.md)
 
 [Catálogo no Skills.sh](https://skills.sh/mourapessoa/security-audit-lauren) · [secure-code](https://skills.sh/mourapessoa/security-audit-lauren/secure-code) · [security-audit](https://skills.sh/mourapessoa/security-audit-lauren/security-audit)
 

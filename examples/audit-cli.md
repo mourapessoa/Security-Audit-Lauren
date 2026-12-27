@@ -11,7 +11,7 @@ printf 'package demo\n' > "$lab/app/demo_test.go"
 lauren audit "$lab/app" --state "$lab/state" --audit entrega-42 --format json > "$lab/report.json"
 ```
 
-O painel chega a 10 de 10 itens processados no modo `deep`. O relatório da versão 1.2.1 registra sete evidências de metadados e nenhum achado confirmado.
+O painel chega a 10 de 10 itens processados no modo `deep`. O relatório da versão 1.2.2 registra sete evidências de metadados e nenhum achado confirmado.
 
 | Resultado | Controles | O que foi verificado |
 | --- | --- | --- |
@@ -20,6 +20,28 @@ O painel chega a 10 de 10 itens processados no modo `deep`. O relatório da vers
 | 3 `NEEDS_REVIEW` | `dependencies.integrity`, `dependencies.versions`, `code.validation` | O inventário é insuficiente para atestar esses controles |
 
 `demo_test.go` contém apenas a declaração de pacote. A presença desse arquivo satisfaz o critério estreito de `code.tests`. Saber se existem testes que exercitam as regras de negócio exige outra evidência.
+
+## Escudo no terminal
+
+Com a mesma pasta temporária, abra uma auditoria em modo texto e com outro ID. O desenho faz parte do executável. Em um terminal interativo, ele aparece em verde e ciano antes do inventário.
+
+```sh
+(cd "$lab/app" && lauren audit . --state "$lab/state" --audit painel-demo)
+```
+
+```text
+       ▄█▄         LAUREN  //  SECURITY AUDIT
+   ▄▄██▀ ▀██▄▄     ───────────────────────────
+ ██▀         ▀██   versão   v1.2.2
+ ██   ██      ██   motor    Go
+ ██   ██      ██   modo     nova auditoria
+ ▀█▄  ██████ ▄█▀
+   ▀█▄     ▄█▀     escopo   projeto local
+     ▀█▄ ▄█▀       acesso   somente leitura
+       ▀█▀
+```
+
+Use `NO_COLOR=1` para ver a versão monocromática acima. Com `--resume`, o modo muda para `retomada`. Use `--no-banner` para ocultar o desenho e manter o painel de progresso. O primeiro exemplo usa `--format json` e omite o escudo automaticamente.
 
 ## Retomar e conferir
 
