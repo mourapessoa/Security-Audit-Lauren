@@ -1,0 +1,7 @@
+interface:
+  display_name: "Lauren Security Audit"
+  short_description: "Review controls, collect evidence and verify fixes"
+  brand_color: "#007565"
+  default_prompt: "Use $security-audit to review the authorized changes for access control gaps and report evidence and limitations."
+policy:
+  allow_implicit_invocation: true

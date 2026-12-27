@@ -1,9 +1,16 @@
 ---
 name: security-audit
-description: Conduz revisão defensiva de AppSec para FDEs em projetos autorizados, incluindo etapas incompletas em Go, Rust, Kotlin e Java. Use ao revisar uma entrega, avaliar configurações e dependências, correlacionar evidências ou revalidar correções com relatórios técnico e executivo.
+description: >-
+  Run a defensive security audit or AppSec review of authorized code, API contracts and configuration.
+  Use for authorization matrices, tenant isolation, business rules, incomplete implementations, concurrency,
+  AI agent permissions, dependencies and organizational controls. Correlate findings with evidence,
+  track remediation and retest fixes. Includes Go, Rust, Kotlin and Java review profiles.
+  Use para auditoria de segurança, revisão de código, análise de riscos e revalidação de correções.
 ---
 
 # Security Audit
+
+Answer in the user's language. Keep IDs, status values and CLI field names unchanged when translating the report.
 
 Comece pelo objetivo do desenvolvedor e pela mudança que chegará ao cliente. Use a revisão estática para verificar controles, explicar riscos confirmados e registrar o que ainda depende de evidência. Preserve o código, as configurações e os dados durante a primeira auditoria.
 

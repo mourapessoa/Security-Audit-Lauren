@@ -1,0 +1,17 @@
+# Compatibility and evidence
+
+| Component | Requirements | Validated behavior | Limits |
+| --- | --- | --- | --- |
+| Skill discovery | Agent Skills manifests | Two distinct names with YAML frontmatter, bilingual descriptions and optional OpenAI interface metadata | Ranking and implicit activation depend on the host |
+| CLI installation | Node.js 22.20+, npm, Git and `skills@1.12.2` | Discovery from the public repository and project-level copies for the Codex target | Other agent targets and global installation require their own validation |
+| `secure-code` | Reader for Markdown and relative references | Standalone guardrails and report template | No scanner or background process |
+| `security-audit` | Linux, Python 3.10+ with SQLite and a private state directory for persistent use | Synthetic workflow, evidence, checkpoints and separate remediation progress | Single host, supervised review |
+| Optional local adapters | Bash, Bubblewrap and the applicable tool with local data | Shell syntax, help and handling of unavailable tools | No live tool or service validation in distribution tests |
+| Language profiles | Authorized filenames and supporting evidence | Go, Rust, Kotlin and Java routing with synthetic examples | No compilation or language server |
+| Agent plugins | Host with support for the packaged manifest | See the distribution checklist for the package status | Public listing requires separate review |
+
+The engine uses Python's standard library. CI and the package checks may use additional validation tools. No hosted LLM, MCP server, third-party database or API key is required by the demonstration. See the [test results](../RESULTADOS.md) and [known gaps](../CHECKLIST.md).
+
+## Selecting an agent
+
+The [Agent Skills specification](https://agentskills.io/specification) defines the common file format. A successful file copy confirms the installation layout. It cannot confirm that every agent selects the right instructions, runs local scripts or can preserve a database across sessions. Check the host's permissions and explicitly invoke a skill first.

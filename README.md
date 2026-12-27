@@ -1,4 +1,8 @@
-# Skill de segurança para o FDE, Forward Deployed Engineer
+# Lauren Security Intelligence
+
+**Skill de segurança para o FDE, Forward Deployed Engineer**
+
+[English](README.en.md) · [Instalação](docs/installation.md) · [Compatibilidade](docs/compatibility.md) · [Resultados](RESULTADOS.md)
 
 A **security-audit** reúne práticas de segurança que um FDE precisa aplicar enquanto desenvolve e integra software no ambiente do cliente. Você descreve a mudança e o que autoriza revisar. A skill organiza o trabalho, associa cada conclusão à evidência que a sustenta e indica o que corrigir ou confirmar antes da entrega.
 
@@ -10,6 +14,17 @@ Imagine uma nova rota de exportação de pedidos. O acesso depende do cliente au
 | --- | --- | --- |
 | Escrevendo ou alterando uma funcionalidade | [`$secure-code`](.agents/skills/secure-code/SKILL.md) | Guardrails para autenticação, dados, pagamentos, IA e implantação antes do PR. |
 | Revisando uma entrega ou revalidando correções | [`$security-audit`](.agents/skills/security-audit/SKILL.md) | Checklist executável, evidências, correlação, relatórios e reteste. |
+
+## Instalação rápida
+
+No projeto em que deseja usar as Skills, confira a origem e instale só o que precisar. Use Git, Node.js 22.20+ e npm com `npx`. O exemplo instala ambas para o Codex no projeto atual.
+
+```sh
+npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren --list
+npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren --skill security-audit --skill secure-code --agent codex
+```
+
+Depois, peça `$security-audit Revise apenas as mudanças deste PR. Verifique o isolamento por cliente e indique o que não conseguiu comprovar.` Para aplicar os critérios antes de editar, use `$secure-code`. Consulte o [guia de instalação](docs/installation.md) para fixar uma versão, instalar manualmente ou usar outro agente.
 
 ## Checklists executáveis
 

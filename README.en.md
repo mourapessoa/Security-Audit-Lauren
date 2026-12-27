@@ -1,0 +1,50 @@
+# Lauren Security Intelligence
+
+[Português](README.md) · [Install](docs/installation.md) · [Compatibility](docs/compatibility.md) · [Lab results](RESULTADOS.md)
+
+Two Agent Skills for developers and Forward Deployed Engineers (FDEs) who build and review software in customer environments. Use **secure-code** when making a change. Use **security-audit** to follow a control across layers, record the evidence and verify a fix.
+
+Consider an order export. A button, an API authorization rule and an object storage policy all affect who can download it. Lauren helps a reviewer connect those decisions, mark missing evidence and keep the initial review separate from remediation.
+
+## Install for Codex
+
+Use Git, Node.js 22.20+ and npm. Run from the project where you want the skills. Inspect the source and review the proposed installation scope before confirming.
+
+```sh
+npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren --list
+npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren --skill security-audit --skill secure-code --agent codex
+```
+
+You can also [copy a single skill](docs/installation.md) without Node.js. The optional audit engine runs on Linux with Python 3.10+ and SQLite. Its built-in messages, reference guides and report headings are in Portuguese. Ask the agent to deliver its summary in English.
+
+## Start with a task
+
+| Skill | Try this prompt |
+| --- | --- |
+| [secure-code](.agents/skills/secure-code/SKILL.md) | `$secure-code Before editing this export route, check server-side ownership, output fields and storage permissions.` |
+| [security-audit](.agents/skills/security-audit/SKILL.md) | `$security-audit Review only the supplied order API contract and synthetic tests. Compare access by role and tenant. Report gaps and wait for approval before changes.` |
+
+Name the approved files, the environment and the question to answer. Keep credentials, customer records and raw traffic out of the conversation and the evidence store.
+
+## What is included
+
+- **Application security** covers authorization matrices, API contracts, business rules, dependency review, AI tool permissions and incomplete operations in Go, Rust, Kotlin and Java.
+- **Organizational controls** connect access, supplier permissions, monitoring and recovery evidence. A written policy alone cannot prove that a control operated.
+- **Distributed systems** uses synthetic traces, event ordering, concurrency and bounded workload models. Results describe the model and inputs used.
+- **Checklists** include [300 core questions](.agents/skills/security-audit/references/checklist-bigtry.md) and [100 additional questions](.agents/skills/security-audit/references/big-checklistTry-down.md). Each has an ID and a reason to check it. Select only the authorized scope.
+
+## Follow one finding from evidence to retest
+
+Run this offline demonstration from the repository root or a project with the audit skill installed under `.agents/skills`.
+
+```bash
+python3 -B .agents/skills/security-audit/tests/demo.py
+```
+
+The demo creates a temporary SQLite database with synthetic orders. A manager initially passes an authorization check for another tenant. The engine records the discrepancy, resumes the other checks after a pause, and compares six decisions after the simulated fix. The original result stays `FAILED` and the treatment becomes `VERIFIED`. See [measured results and limits](RESULTADOS.md).
+
+## How it works
+
+The Intelligence Engine coordinates a supervised loop. The Planner alone assigns tasks. Workers return scoped observations through a provider-independent contract. Evidence links each conclusion to its source. The Dual Graph stores assets and investigation history. The State Machine records approvals and transitions. Tool Adapters are optional. Observability exposes progress, coverage and remaining gaps.
+
+See the [architecture diagram](README.md#como-funciona-o-security-intelligence-engine), [execution protocol](.agents/skills/security-audit/references/planner-loop.md), [security policy](SECURITY.md) and [open work](CHECKLIST.md). The engine relies on an operator for scope, evidence review and approvals. It performs no live network testing or automatic production changes.

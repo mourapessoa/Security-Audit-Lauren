@@ -1,0 +1,7 @@
+interface:
+  display_name: "Lauren Secure Code"
+  short_description: "Apply secure coding checks before changing a web app"
+  brand_color: "#007565"
+  default_prompt: "Use $secure-code before changing this API to check authorization, input validation and sensitive data handling."
+policy:
+  allow_implicit_invocation: true

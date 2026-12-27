@@ -1,13 +1,16 @@
 ---
 name: secure-code
 description: >-
-  Aplique guardrails antes de escrever ou editar autenticação, permissões, pagamentos, banco,
-  uploads, secrets, JWT, cookies, APIs, webhooks, DNS ou chamadas de IA. Use também em revisão
-  white-box, hardening e avaliação de evidências black-box autorizadas em apps Supabase,
-  Next.js, React, Node, JS/TS, Go, Rust, Kotlin, Java, Python ou PHP.
+  Apply secure coding guardrails before editing web apps, API routes, database policies, authentication,
+  JWTs, sessions, payments, webhooks, file uploads, secrets, DNS, headers or AI tools. Use for hardening
+  and reviewing code or authorized reports in Supabase, Next.js, React, Node.js, JavaScript, TypeScript,
+  Python, PHP, Go, Rust, Kotlin and Java. Use antes de programar para prevenir falhas de segurança
+  e revisar permissões, dados e integrações.
 ---
 
 # Secure Code
+
+Answer in the user's language. Keep IDs, status values and CLI field names unchanged when translating the report.
 
 Identifique a mudança, os dados envolvidos e a fronteira entre cliente, servidor e terceiros. Confira stack e versões antes de escolher regras. Para revisão formal, evidências e progresso por controle, use também `$security-audit` quando disponível.
 
