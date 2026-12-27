@@ -11,6 +11,7 @@ from state_machine import move, assigned, phase, results, stage, treatment
 from organization import ORG_KINDS
 from distributed import KINDS as DISTRIBUTED_KINDS
 from workers import specialist, allowed_tools
+from language_review import MAX_REFINEMENTS, PASSES, completion
 
 KINDS = "domain subdomain ip port service technology version application api endpoint infrastructure dependency cloud device".split() + list(ORG_KINDS) + list(DISTRIBUTED_KINDS)
 COST = 1200  # Reserva de tokens por atribuição, também usada no limite superior de ciclos.
@@ -61,14 +62,86 @@ def limits(data):
     }
 
 
+def review_steps(j, audit, rows, item, task, result, receipt):
+    """Uma iteração persistida por retorno. O mesmo Planner intercala o trabalho principal."""
+    followup = item.get("language_review")
+    if not followup and "completion" not in result:
+        return
+    anchor = {"task": task["id"], "asset": task["asset"], "worker": task["worker"]}
+    outcome = result["outcome"]
+    if followup:
+        require("completion" not in result and not result.get("hypotheses"),
+                "A revisão não abre ciclos aninhados.")
+        if followup["phase"] == "refinement":
+            return
+        rid = followup["review_id"]
+        root = item["origin_test_id"]
+        review = next(e["data"] for e in rows if e["id"] == rid)
+        number = followup["round"]
+    else:
+        require(item["front"] == "technical" and not result.get("hypotheses"),
+                "Use uma única estratégia para a etapa técnica.")
+        entries = {e["id"]: e for e in rows if e["kind"] == "Evidence" and e["task"] == task["id"]}
+        review = completion(result["completion"], item["scope"]["files"],
+                            [entries[k] for k in receipt["evidence"]], outcome)
+        root = item["test_id"]
+        rid = j.add(audit, "Completion", review, parent=root, **anchor)
+        number = 0
+    gaps = [s for s in review["steps"] if "evidence_id" in s]
+    if not gaps:
+        return
+    rounds = [t for t in checklist(rows).values()
+              if t.get("language_review", {}).get("review_id") == rid]
+    reason = None
+    if outcome == "issue":
+        reason = "Achado registrado. Encerrar investigação repetitiva e conferir o controle."
+    elif outcome in ("blocked", "not-applicable") or not receipt["evidence"]:
+        reason = "Sem base para outra passagem. Preservar a limitação."
+    elif number >= review["limit"]:
+        reason = "Limite de passagens atingido sem presumir confirmação."
+    elif number >= 5 and all(t["status"] == "PASSED" for t in rounds):
+        reason = "Cinco verificações concluídas sem divergência. Refinar a conclusão."
+
+    def add_child(phase_name, step, title, index):
+        asset = scopes(rows)[task["asset"]]
+        spec = specification(asset, item["check"])
+        spec.update(origin_test_id=root, title=title, description=step["observed"], objective=title,
+                    expected_result=step["expected"], tool_requirements=["manual"],
+                    test_method="Conferência de evidência autorizada", scope=dict(spec["scope"], files=[step["file"]]),
+                    language_review={"review_id": rid, "phase": phase_name, "round": index,
+                                     "limit": review["limit"], "language": step["language"],
+                                     "topic": step["topic"], "file": step["file"], "source": step["evidence_id"],
+                                     "previous": receipt["result"]})
+        tid = j.add(audit, "Test", spec, asset=task["asset"], parent=rid)
+        j.add(audit, "Decision", {"reason": title, "test_id": tid}, parent=rid, asset=task["asset"])
+
+    if reason is None:
+        step = gaps[number % len(gaps)]
+        add_child("review", step, PASSES[number], number + 1)
+        return
+    # A lista complementar só nasce depois do ciclo. Cada ponto vem de uma etapa observada.
+    known = {(e["asset"], r["file"], r["topic"]) for e in rows if e["kind"] == "Test"
+             and (r := e["data"].get("language_review")) and r["phase"] == "refinement"}
+    extra = [s for s in gaps if (task["asset"], s["file"], s["topic"]) not in known]
+    created = 0
+    if number and outcome not in ("blocked", "not-applicable") and receipt["evidence"]:
+        while created < len(extra) and len(known) + created < MAX_REFINEMENTS:
+            step = extra[created]
+            created += 1
+            add_child("refinement", step, step["refine"], created)
+    j.add(audit, "ReviewEnd", {"reason": reason, "rounds": number, "refinements": created,
+          "remaining": len(extra) - created if number else 0}, parent=rid, **anchor)
+
+
 def adapt(j, audit, rows, task, result, receipt):
     """Somente o Planner transforma uma pergunta fundamentada em subteste estático."""
     assignment = task["data"]
     if assignment["purpose"] != "assessment":
-        require(not result.get("hypotheses"), "Subtestes pertencem à fase de avaliação.")
+        require(not result.get("hypotheses") and "completion" not in result, "Subtestes pertencem à fase de avaliação.")
         return
     tests = checklist(rows)
     item = tests[assignment["test_id"]]
+    review_steps(j, audit, rows, item, task, result, receipt)
     known = hypotheses(rows)
     hid = item.get("hypothesis_id")
     if hid:
@@ -127,11 +200,16 @@ def candidates(rows):
             question = questions[item["hypothesis_id"]]
             rank = 10 - 2 * SEVERITIES.index(question["risk_level"])
             rank += ("low", "medium", "high").index(question["likelihood"])
+        if "language_review" in item:
+            rank = 0  # Alternar após os controles principais, respeitando dependências.
         yield rank, item, "", "assessment"
 
 
 def context_for(rows, item, fid):
     context = {e["id"] for e in rows if e["kind"] == "Asset" and e["asset"] == item["asset"]}
+    review = item.get("language_review")
+    if review and not fid:
+        return sorted({review["source"], review["previous"]})
     for e in rows:
         if e["kind"] == "AssetRelationship" and item["asset"] in (e["asset"], e["data"]["target"]):
             context.add(e["id"])

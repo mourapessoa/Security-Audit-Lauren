@@ -4,12 +4,14 @@ description: >-
   Aplique guardrails antes de escrever ou editar autenticação, permissões, pagamentos, banco,
   uploads, secrets, JWT, cookies, APIs, webhooks, DNS ou chamadas de IA. Use também em revisão
   white-box, hardening e avaliação de evidências black-box autorizadas em apps Supabase,
-  Next.js, React, Node, JS/TS, Go, Python ou PHP.
+  Next.js, React, Node, JS/TS, Go, Rust, Kotlin, Java, Python ou PHP.
 ---
 
 # Secure Code
 
 Identifique a mudança, os dados envolvidos e a fronteira entre cliente, servidor e terceiros. Confira stack e versões antes de escolher regras. Para revisão formal, evidências e progresso por controle, use também `$security-audit` quando disponível.
+
+Em Go, Rust, Kotlin ou Java, aplique também os [critérios de finalização por linguagem](references/vectors.md#conclusão-por-linguagem). Confira se cada operação iniciada é finalizada ou compensada nos caminhos de erro, cancelamento e retorno antecipado.
 
 ## 1. Prevenir
 

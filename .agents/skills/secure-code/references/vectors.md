@@ -28,3 +28,12 @@ Use a linha pertinente à mudança. Para cada exemplo, examine a versão efetiva
 Restrinja as consultas a caminhos autorizados. Para listar apenas arquivos de interesse use `git ls-files -- src migrations`. Para consultar a regra de exclusão use `git check-ignore -- .env`. Para conferir participação no histórico sem mostrar o conteúdo, use `git log --format=%h -- .env`. Consulte relatórios existentes de análise estática e dependências. Nunca imprima um diff contendo segredos.
 
 Em JavaScript e TypeScript, confira fronteiras server/client, Server Actions e schemas. Em Go, verifique contexto de autenticação, `database/sql` e os avisos de `govulncheck` fornecidos. Em Python, revise autorização das views, modelos Pydantic e consultas parametrizadas. Em PHP, confira sessões, PDO com parâmetros vinculados e escape contextual. Para integrações externas use documentação e amostras sanitizadas.
+
+## Conclusão por linguagem
+
+- **Go** — Propague o contexto e os erros. Confirme encerramento de goroutines, liberação de recursos e tratamento do resultado de Commit.
+- **Rust** — Preserve invariantes de propriedade e FFI, trate Result e explicite o comportamento no cancelamento de futuros e na finalização de recursos.
+- **Kotlin** — Revalide tipos vindos de Java, preserve cancelamento das coroutines e confira a transação ao atravessar pontos de suspensão.
+- **Java** — Verifique o caminho de exceção na transação, o término de tarefas, o fechamento dos recursos e a limpeza do contexto de identidade nos executores.
+
+Para um projeto misto, selecione o critério pelo arquivo que está sendo alterado. Confirme a configuração e a versão utilizadas. Quando `$security-audit` estiver disponível, envie a ela apenas lacunas observadas na revisão autorizada para aprofundamento. Um marcador de trabalho pendente sozinho exige contexto.

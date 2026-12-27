@@ -2,11 +2,12 @@
 from memory import require
 from checklist import checklist
 from workers import instructions
+from language_review import route
 
 
 def packet(task, rows):
     ids = set(task["data"]["context"])
-    return {"audit": task["audit"], "instructions": instructions(task["worker"]),
+    return {"language_profiles": route(task["data"]["files"]), "audit": task["audit"], "instructions": instructions(task["worker"]),
             "contract": "security-audit/v1", "task": task["id"], "worker": task["worker"],
             "asset": task["asset"], "assignment": task["data"],
             "test": checklist(rows)[task["data"]["test_id"]],

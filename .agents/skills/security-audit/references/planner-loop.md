@@ -123,3 +123,49 @@ Repita com `accepted:false` e os mesmos demais valores. Use `regression` com os 
 ```
 
 O retorno contém `source`, `source_sha256` e os IDs das duas verificações. O motor registra a geração e o hash. Ele não grava nem executa o código. Revise a fonte, o hash, os imports e o caminho confiável da própria skill. Somente no laboratório descartável, use o arquivo revisado com `python3 -B -I -S regressao.py /caminho/da/skill/scripts`. O [teste automatizado](../tests/test_contracts.py) demonstra o processo com limite de cinco segundos, ambiente vazio e diretório temporário. Para a evidência, registre a execução observada separadamente. A regressão valida o comparador em amostras fictícias. Uma correção do aplicativo requer reteste do próprio artefato autorizado.
+
+## Etapas incompletas por linguagem
+
+O roteamento usa os caminhos declarados em `assets[].files`. `packet.language_profiles` contém os arquivos e as obrigações da linguagem identificada. Veja os critérios para [Go e Rust](go-rust.md) e [Kotlin e Java](kotlin-java.md). Projetos mistos preservam as linguagens de cada arquivo. Um `pom.xml` ou `build.gradle` sozinho não escolhe Java ou Kotlin. A seleção pelo nome é uma indicação inicial. Confirme stack, versão, variante e código alcançável na revisão autorizada.
+
+### Quando aprofundar
+
+Antes de encerrar um item, identifique a obrigação, quem a inicia, o critério de sucesso, as saídas antecipadas e quem finaliza ou compensa a operação. Procure a conclusão em callbacks, funções chamadas e limites transacionais autorizados. Compare o comportamento com o requisito. No retorno técnico `result` de `submit` acrescente `completion` ao lado de `evidence`, `summary`, `review`, `limitation` e `recommendation`. Exemplo de fragmento fictício para `files: ["orders.go"]`.
+
+```json
+{
+  "outcome": "needs-validation",
+  "evidence": [{
+    "kind": "code", "artifact": "orders.go:48", "tool": "manual",
+    "description": "Retorno de erro na fixture",
+    "result": "A rotina iniciou a escrita e saiu antes da finalização prevista.",
+    "confidence": "medium", "validation": "observed"
+  }],
+  "completion": {
+    "limit": 10,
+    "steps": [{
+      "file": "orders.go", "topic": "go.transaction", "evidence": 0,
+      "observed": "Saída antecipada no caminho de erro. Verificar eventual compensação no chamador.",
+      "progress": {"required": true, "started": true, "finished": false}
+    }]
+  }
+}
+```
+
+`evidence` na etapa é um índice de base zero do retorno atual. Para um sinal, indique um artefato do mesmo arquivo, opcionalmente com linha, confiança média ou alta e validação observada ou verificada. Identifique a prova concreta de ausência antes de usar `false`. Quando não puder verificar, use `null`. Outra opção é informar `state` sem `progress`.
+
+| Estado | Leitura | Próxima ação |
+| --- | --- | --- |
+| `complete` | Etapa concluída | Seguir o checklist |
+| `partial` | Obrigatória e iniciada, saída incompleta observada | Conferir a evidência |
+| `missing` | Obrigatória, omissão observada | Conferir a evidência |
+| `unknown` | Falta informação | Pedir artefato ou registrar limitação |
+| `not-applicable` | Fora do contrato do caso | Justificar e seguir |
+
+### Regras de execução
+
+1. Use `completion` em uma avaliação técnica. Inclua de 1 a 100 pares únicos de arquivo e tópico. Nunca atribua intenção à pessoa que desenvolveu a funcionalidade. Um sinal pendente exige `needs-validation`. Uma vulnerabilidade já comprovada segue o fluxo imediato de `issue` e Finding. Não combine `completion` com sugestões de hipóteses no mesmo retorno.
+2. O ciclo persiste entre chamadas de `plan` e `submit`. O Planner escolhe a próxima pergunta, alternando as etapas sinalizadas. O intervalo configurável é de 5 a 10 passagens por retorno original, com teto padrão de 10. Cinco passagens aprovadas permitem concluir antes do teto. Uma confirmação, bloqueio, inaplicabilidade ou ausência de evidência para prosseguir encerra o ciclo antes disso. Sem fragilidade observada, não há passagens adicionais.
+3. Cada passagem recebe somente um arquivo, a prova de origem e o resultado anterior. Siga o objetivo e a etapa de `test.language_review`. Use análise estática manual. Sem recursão, ferramentas de teste ativo ou ampliação do escopo. O Planner oferece os controles principais disponíveis primeiro. Todas as atribuições consomem o orçamento normal. Uma pausa preserva a passagem já atribuída.
+4. Depois das passagens com evidência, o Planner monta um checklist complementar `phase=refinement`. Seleciona a pergunta específica de cada etapa sinalizada, elimina repetições por ativo, arquivo e tópico e impõe o teto de 100 refinamentos por auditoria. Os itens principais, as passagens e os 400 itens BigTry têm contagens próprias. Na falta de prova para continuar, documente a limitação em vez de repetir a pergunta.
+5. Consulte `history` por `kind=Completion`, `checklist` por `language_review` e `metrics.language_reviews` para motivos de encerramento e itens fora do limite. O relatório técnico preserva a obrigação, a observação e as pendências. Uma passagem aprovada não altera o registro original. Para retomar uma correção comprovada, use o [fluxo de reteste](evidence-management.md).

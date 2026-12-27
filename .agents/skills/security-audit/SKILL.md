@@ -1,6 +1,6 @@
 ---
 name: security-audit
-description: Conduz revisão defensiva de AppSec para FDEs em projetos autorizados. Use ao revisar uma entrega, avaliar configurações e dependências, correlacionar evidências ou revalidar correções com relatórios técnico e executivo.
+description: Conduz revisão defensiva de AppSec para FDEs em projetos autorizados, incluindo etapas incompletas em Go, Rust, Kotlin e Java. Use ao revisar uma entrega, avaliar configurações e dependências, correlacionar evidências ou revalidar correções com relatórios técnico e executivo.
 ---
 
 # Security Audit
@@ -10,6 +10,12 @@ Comece pelo objetivo do desenvolvedor e pela mudança que chegará ao cliente. U
 ## Listas extensas
 
 Ao receber um pedido de `checklist-bigtry`, selecione `checks: ["bigtry"]` para as [300 verificações](references/checklist-bigtry.md). Para `big-checklistTry-down`, selecione `checks: ["bigtry-down"]` para as [100 verificações adicionais](references/big-checklistTry-down.md). Para as duas, use `checks: ["bigtry", "bigtry-down"]` em um ativo que represente o escopo autorizado. Obtenha orçamento proporcional e acompanhe os IDs. Leia, examine e registre cada item individualmente. Exija justificativa específica em cada bloqueio ou exclusão. Prossiga até os 400 itens terem resultado ou até precisar da decisão do operador.
+
+## Revisar se o fluxo foi concluído
+
+Use os caminhos autorizados em `files`. No `packet` consulte `language_profiles` por arquivo. Para [Go e Rust](references/go-rust.md) ou [Kotlin e Java](references/kotlin-java.md), compare as obrigações específicas com as saídas de sucesso, erro e cancelamento. Identifique a última etapa comprovada e os controles compensatórios. Uma anotação TODO, ausência de documento ou falta de teste isolada não comprova defeito.
+
+Siga o [ciclo de conferência de etapas](references/planner-loop.md#etapas-incompletas-por-linguagem). Só peça aprofundamento de uma etapa obrigatória parcial ou ausente com evidência no próprio arquivo. Registre o retorno em `completion`. O Planner distribui uma passagem por vez e prioriza os itens principais. Examine ponto a ponto a lista complementar gerada e respeite os limites. Não execute código do projeto para preencher uma lacuna.
 
 ## Operação
 

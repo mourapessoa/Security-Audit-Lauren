@@ -14,7 +14,7 @@ def coverage(rows):
     states = finding_status(rows)
     for item in progress(rows)["tests"].values():
         code = item["check"]
-        if "hypothesis_id" in item:
+        if "hypothesis_id" in item or "language_review" in item:
             code += "/" + item["test_id"]
         checks[item["asset"]][code] = item["status"]
     assets = {}
@@ -57,7 +57,8 @@ def metrics(rows):
             "simulated_retries": sum(s.get("retries", 0) for s in simulations),
             "assessment": tests, "remediation": treatments, "remediation_counts": dict(Counter(treatments.values())),
             "hypotheses": dict(Counter(h["status"] for h in hypotheses(rows).values())),
-            "scenarios": len(scenarios(rows)), "coverage": coverage(rows)}
+            "scenarios": len(scenarios(rows)), "coverage": coverage(rows),
+            "language_reviews": [dict(e["data"], review_id=e["parent"]) for e in rows if e["kind"] == "ReviewEnd"]}
 
 
 def reports(rows, reason=""):
@@ -127,6 +128,16 @@ def reports(rows, reason=""):
     for item in tests["tests"].values():
         tech.append(f"- [{item['status']}] {item['test_id']} · {item['asset']} · {item['check']} · "
                     f"{item['actual_result'] or item['notes']} · {item['next_action']} · {', '.join(item['evidence_ids'])}")
+    completions = [e for e in rows if e["kind"] == "Completion"]
+    if completions:
+        tech.extend(["", "## Etapas de implementação", ""])
+        for record in completions:
+            for step in record["data"]["steps"]:
+                tech.append(f"- {step['file']} · {step['topic']} · {step['state']} · {record['parent']}")
+                tech.append(f"  - Esperado · {step['expected']}")
+                tech.append(f"  - Observado · {step['observed']} · {step.get('evidence_id', 'sem sinal vinculado')}")
+        for end in (e["data"] for e in rows if e["kind"] == "ReviewEnd"):
+            tech.append(f"- {end['rounds']} passagens · {end['refinements']} refinamentos · {end['reason']}")
     for report in (executive, tech):
         report.extend(["", "## Controles organizacionais", ""])
         for item in tests["tests"].values():
@@ -153,6 +164,8 @@ def reports(rows, reason=""):
     gaps = [f"{t['asset']} / {t['check']} · {t['status']} · {t['notes']} · {t['next_action']}"
             for t in tests["tests"].values() if t["status"] in ("PENDING", "IN_PROGRESS", "NEEDS_REVIEW", "BLOCKED")]
     gaps.extend(e["data"]["limitation"] for e in rows if e["kind"] == "Result")
+    gaps.extend(f"{e['asset']} · {e['data']['remaining']} refinamentos não agendados. {e['data']['reason']}"
+                for e in rows if e["kind"] == "ReviewEnd" and e["data"]["remaining"])
     gaps.extend(f"{e['asset']} · {e['data']['adapter']} · {e['data']['status']}"
                 for e in rows if e["kind"] == "ToolExecution" and e["data"]["status"] in ("error", "timeout", "unavailable"))
     for report in (executive, tech):

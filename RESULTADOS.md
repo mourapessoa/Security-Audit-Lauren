@@ -14,6 +14,12 @@ A [aplicação de laboratório](.agents/skills/security-audit/tests/lab.py) usa 
 
 Os registros da avaliação e do reteste permanecem separados. O item inicial fica `FAILED` enquanto o tratamento chega a `VERIFIED`. O teste de correlação requer prova adicional para passar de condições individuais verificadas à confirmação de impacto conjunto. O ensaio de 400 itens valida IDs e fluxo individual. Ao marcar os 400 como inaplicáveis no projeto vazio, obtém-se zero controles comprovados.
 
+## Etapas incompletas por linguagem
+
+Os [testes de roteamento](.agents/skills/security-audit/tests/test_languages.py) exercitam os 28 critérios de seleção dos quatro perfis e simulam uma etapa incompleta por linguagem. O caso Go encerrou após 5 passagens aprovadas. O caso Rust usou teto de 7, e Kotlin e Java chegaram a 10. Uma pausa após a segunda passagem preservou o ID da tarefa. Uma confirmação antecipada interrompeu o aprofundamento e manteve o tratamento separado.
+
+Em outro cenário, 105 pares de arquivo e tópico sinalizados em dois retornos produziram 100 itens complementares e 5 pendências explícitas. O motor recusou uma referência a outro arquivo, um tópico de linguagem incompatível e limites fora do intervalo. Quando o fim da etapa era desconhecido, a observação permaneceu incerta. As provas foram sintéticas e os testes não compilaram programas dessas linguagens.
+
 ## Matriz de cobertura avançada
 
 A comparação abaixo usa como ponto de partida a revisão [169c27d](https://github.com/mourapessoa/Security-Audit-Lauren/commit/169c27d). O catálogo já descrevia os controles. A coluna “Antes” conta comparadores específicos exercitados neste conjunto de categorias. A coluna “Agora” indica quantos passaram pelos cenários sintéticos de divergência, lacuna e referência corrigida. Cada controle é vinculado a uma tarefa do Planner. A coluna de limites indica o que seria preciso verificar separadamente em uma implantação.

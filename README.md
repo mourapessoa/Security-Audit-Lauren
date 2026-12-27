@@ -61,6 +61,28 @@ Para acompanhar a execução, peça “mostre a cobertura por ativo e as pendên
 
 A primeira revisão é estática e preserva os arquivos do projeto. OSINT, rede e pentest entram pela análise de inventários e relatórios autorizados já disponíveis. O motor não envia tráfego ao alvo. Aplique correções somente após autorização específica e revalide cada achado. Consulte o [checklist por controle](.agents/skills/security-audit/references/vulnerability-checklist.md).
 
+## A funcionalidade ficou pela metade?
+
+Uma operação pode começar bem e retornar sucesso antes da confirmação ou sair por erro sem compensar uma escrita. Peça ao agente que identifique a última etapa comprovada. Inclua os caminhos autorizados para ativar os perfis.
+
+```text
+$security-audit Revise somente api/orders.go e jobs/Sync.kt.
+Confira a finalização das transações e a saída por cancelamento.
+Aprofunde apenas etapas com sinal técnico. Registre lacunas e siga para
+os outros itens. Use só leitura e apresente o checklist complementar.
+```
+
+| Arquivos | Exemplos de pontos que o agente confere |
+| --- | --- |
+| [Go](.agents/skills/security-audit/references/go-rust.md#go) | Erros, contexto, Commit, rollback e encerramento de goroutines |
+| [Rust](.agents/skills/security-audit/references/go-rust.md#rust) | Result, Drop, cancelamento de futuros, blocos unsafe e features |
+| [Kotlin](.agents/skills/security-audit/references/kotlin-java.md#kotlin) | Nulabilidade, coroutines, Flow e transações com suspensão |
+| [Java](.agents/skills/security-audit/references/kotlin-java.md#java) | Fechamento de recursos, exceções, tarefas assíncronas, contexto de identidade e JDBC |
+
+O motor seleciona 7 critérios por linguagem a partir dos nomes de arquivos autorizados. O revisor confronta a obrigação com o trecho e as evidências. Se uma etapa obrigatória estiver parcial ou ausente, o Planner conduz **5 a 10 passagens** diferentes, com teto padrão de 10. Pode parar antes ao confirmar um achado, encontrar um bloqueio, concluir que o ponto é inaplicável ou ficar sem evidência para continuar. Uma anotação TODO sozinha fica como pista.
+
+O Planner prioriza os demais controles disponíveis e monta uma lista de refinamento para os pontos sinalizados. O limite é de **100 itens complementares por auditoria**, com pendências explícitas. Os checklists BigTry continuam independentes. O [protocolo e os exemplos de entrada](.agents/skills/security-audit/references/planner-loop.md#etapas-incompletas-por-linguagem) mostram como retomar a revisão. A identificação é assistida por evidências do revisor. A CLI não compila nem executa a aplicação.
+
 ## Cinco verificações prioritárias
 
 A operação `verify` compara decisões e invariantes sobre amostras fornecidas. Os [testes de aceitação](.agents/skills/security-audit/tests/test_engine.py) exercitam estes casos.
@@ -223,6 +245,7 @@ README.md
 │   ├── checklist.py          Projeção de testes KitSpec
 │   ├── controls.py           Cinco verificações prioritárias
 │   ├── contracts.py          Contratos defensivos e gerador de regressão
+│   ├── language_review.py    Perfis e conclusão de etapas por linguagem
 │   ├── analysis.py           Hipóteses e cenários de risco
 │   ├── organization.py       Controles organizacionais
 │   ├── distributed.py        Modelos de eventos e transações

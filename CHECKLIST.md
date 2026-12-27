@@ -25,7 +25,11 @@ Cada conclusão vale para o artefato e a amostra indicados. O [teste de aceitaç
 - [x] Validar [20 comparadores adicionais](RESULTADOS.md#matriz-de-cobertura-avançada), gerar e executar uma regressão para o contrato sintético de upload e reproduzir a revisão das cinco prioridades numa execução.
 - [x] Recusar o compartilhamento de histórico entre tenants diferentes e exigir nova avaliação do cenário quando uma condição for corrigida ou descartada.
 
+- [x] Validar o [roteamento por linguagem](.agents/skills/security-audit/tests/test_languages.py), obrigações incompletas, retomada e limites do checklist de refinamento.
+
 ## Critérios ainda pendentes
+
+- [ ] Validar projetos de exemplo compiláveis de Go, Rust, Kotlin e Java com seus responsáveis, versões e toolchains. O teste atual usa nomes de arquivos autorizados e evidências sintéticas. Avaliar integração com metadados de compilação se for necessária.
 
 - [ ] Validar execução dos demais testes gerados em laboratório e revisão de patches criados para um repositório de demonstração.
 - [ ] Ampliar o roteamento por disponibilidade de ferramenta, cotas por ferramenta e desempenho histórico. Medir circuit breakers, expiração de leases, telemetria por Worker e filas de exceção fora da simulação.
