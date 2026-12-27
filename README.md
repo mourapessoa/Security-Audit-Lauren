@@ -1,112 +1,132 @@
 # Lauren Security Intelligence
 
-**Skill de segurança para o FDE, Forward Deployed Engineer**
+**Segurança de aplicações (AppSec) para desenvolvedores e para o FDE (Forward Deployed Engineer).**
 
-[English](README.en.md) · [Instalação](docs/installation.md) · [Compatibilidade](docs/compatibility.md) · [Resultados](RESULTADOS.md) · [Exemplos](docs/capabilities.md) · [Distribuição](docs/distribution.md)
+A Lauren reúne duas **Agent Skills para o Codex** e uma CLI em Go. Use [`secure-code`](.agents/skills/secure-code/SKILL.md) para prevenir falhas ao programar. Na auditoria de segurança, [`security-audit`](.agents/skills/security-audit/SKILL.md) organiza o checklist, correlaciona falhas entre componentes e registra as evidências do reteste.
 
-A **security-audit** reúne práticas de segurança que um FDE precisa aplicar enquanto desenvolve e integra software no ambiente do cliente. Você descreve a mudança e o que autoriza revisar. A skill organiza o trabalho, associa cada conclusão à evidência que a sustenta e indica o que corrigir ou confirmar antes da entrega.
+[English](README.en.md) · [Instalação rápida](#instalação-rápida) · [Cobertura](#o-que-a-lauren-verifica) · [Arquitetura](#como-funciona-o-security-intelligence-engine) · [Resultados](RESULTADOS.md) · [Limites](CHECKLIST.md) · [Downloads](#distribuição)
 
-![Agente robótico com boné da Lauren ao lado de duas matrizes de permissões. No laboratório, o FDE identifica um acesso indevido em seis cenários e confirma que os seis passam após a correção.](docs/assets/agente-lauren-fde.png)
+```text
+       ▄█▄         LAUREN  //  APPSEC LAB
+   ▄▄██▀ ▀██▄▄     ───────────────────────────
+ ██▀         ▀██   API      pedidos
+ ██   ██      ██   regra    api.object
+ ██   ██      ██   matriz   2 perfis × 3 casos
+ ▀█▄  ██████ ▄█▀
+   ▀█▄     ▄█▀     FAILED   1 acesso indevido
+     ▀█▄ ▄█▀       VERIFIED 6/6 corretos
+       ▀█▀
+```
 
-No [exemplo de laboratório](examples/authorization-matrix/), um gerente conseguia consultar pedidos de outra organização. Com a **security-audit**, o FDE registra a decisão incorreta e repete os seis testes após a correção. O [teste automatizado](.agents/skills/security-audit/tests/test_engine.py#L66-L123) confirma que o histórico preserva a falha original e a evidência do reteste.
+**Um gerente pode consultar pedidos de outra organização?** No [laboratório de autorização](examples/authorization-matrix/), a regra exige que o gerente e o pedido pertençam à mesma organização. A aplicação fictícia conferia apenas o cargo. A Lauren registrou a divergência, continuou o checklist e repetiu as seis decisões após a correção.
 
-Se a entrega também incluir a exportação de pedidos, o FDE pode ampliar a revisão para conferir quais dados pessoais a API retorna, qual biblioteca gera o arquivo, quem tem acesso ao bucket e por quanto tempo ele guarda os dados. Cada especialista usa o contexto já registrado pelos demais.
+```diff
+- "manager/read/other-tenant": true
++ "manager/read/other-tenant": false
+```
 
-[Plugin 1.2.1 em ZIP](dist/lauren-security-intelligence-1.2.1.zip) · [SHA-256](dist/lauren-security-intelligence-1.2.1.zip.sha256) · [Histórico de versões](CHANGELOG.md)
+O [teste de integração](.agents/skills/security-audit/tests/test_engine.py#L66-L123) confirma que a Lauren preserva o resultado inicial `FAILED` e registra a correção como `VERIFIED`. Assim, o FDE consegue mostrar ao cliente o que falhou, o que mudou e qual evidência sustenta a entrega.
 
-[Catálogo no Skills.sh](https://skills.sh/mourapessoa/security-audit-lauren) · [secure-code](https://skills.sh/mourapessoa/security-audit-lauren/secure-code) · [security-audit](https://skills.sh/mourapessoa/security-audit-lauren/security-audit)
+Você pode reproduzir a comparação com dados fictícios na raiz do repositório. Use Linux com Python 3.10+ e SQLite.
 
-Para usar as duas Skills no Codex, siga a [instalação rápida](#instalação-rápida). O ZIP contém o plugin para distribuição. A submissão ao diretório da OpenAI continua pendente.
+```bash
+python3 -B examples/run.py authorization-matrix
+```
 
-## Escolha uma skill
+## Qual caminho usar
 
-| Se você está… | Invoque | Resultado |
+| Objetivo | Ponto de entrada | Resultado |
 | --- | --- | --- |
-| Escrevendo ou alterando uma funcionalidade | [`$secure-code`](.agents/skills/secure-code/SKILL.md) | Guardrails para autenticação, dados, pagamentos, IA e implantação antes do PR. |
-| Revisando uma entrega ou revalidando correções | [`$security-audit`](.agents/skills/security-audit/SKILL.md) | Checklist executável, evidências, correlação, relatórios e reteste. |
+| Implementar ou alterar uma funcionalidade | [`$secure-code` no Codex](.agents/skills/secure-code/SKILL.md) | Regras de segurança para a stack e casos de teste para acessos permitidos e negados. |
+| Revisar um PR, investigar uma lacuna ou retestar uma correção | [`$security-audit` no Codex](.agents/skills/security-audit/SKILL.md) | Checklist por ativo, evidências, riscos e pendências com histórico. |
+| Fazer uma triagem local da árvore autorizada | [`lauren audit .` no terminal](docs/go.md) | Inventário, seleção de controles, painel e relatório em texto ou JSON. |
+| Reproduzir cenários e gerar relatórios executivo e técnico | [Motor Python e SQLite](.agents/skills/security-audit/references/planner-loop.md) | Análise supervisionada, correlação entre ativos e reteste individual. |
+
+**Escopo seguro.** A primeira avaliação é estática. Trabalhe com artefatos autorizados e dados sintéticos. Mantenha dados pessoais e segredos fora das mensagens e evidências. Correções exigem aprovação específica. Consulte a [política de segurança](SECURITY.md).
 
 ## Instalação rápida
 
-### Auditar um projeto com um comando
+### Skills para o Codex
 
-Baixe [Lauren 1.2.1 para Linux x86-64](dist/lauren-go-1.2.1-linux-amd64.zip), confira o [SHA-256](dist/lauren-go-1.2.1-linux-amd64.zip.sha256) e extraia em uma pasta fora do projeto. Inclua essa pasta no `PATH`. Se preferir, use o caminho absoluto do executável. O pacote inclui a Skill e roda sem Python, Node.js ou compilador. Também há [fontes para compilar offline](dist/lauren-go-1.2.1-source.zip).
+Use Git, Node.js 22.20+ e npm. Na pasta em que deseja instalar as Skills, confira a origem e os arquivos que serão copiados. O primeiro comando lista as opções e o segundo instala as duas Skills da [versão v1.2.1](https://github.com/mourapessoa/Security-Audit-Lauren/tree/v1.2.1).
 
-Na raiz de **um projeto local cuja leitura integral esteja autorizada**, execute
+```sh
+npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren --list
+npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.2.1 \
+  --skill security-audit --skill secure-code \
+  --agent codex --project --copy
+```
+
+Para instalar sem Node.js, copie a pasta completa de cada Skill para `.agents/skills/`. Neste repositório elas já estão nesse diretório. Veja [instalação manual e outros agentes](docs/installation.md) e [compatibilidade](docs/compatibility.md).
+
+No Codex, escolha o pedido conforme a etapa da entrega. Substitua os caminhos pelos arquivos autorizados.
+
+```text
+$secure-code Antes de editar a rota de exportação, revise as permissões
+no servidor, os campos de saída e o acesso ao bucket.
+```
+
+```text
+$security-audit Revise a exportação de pedidos antes do PR.
+Autorizo somente a leitura de src/export.py, api/openapi.yaml,
+requirements.txt e infra/bucket.tf. Verifique o isolamento por cliente,
+os dados exportados, as dependências e as permissões do bucket.
+Use dados fictícios. Liste evidências e lacunas nos dois relatórios.
+Aguarde minha aprovação antes de corrigir.
+```
+
+Se o plano de infraestrutura omitir a política efetiva do bucket, o revisor registra `NEEDS_REVIEW` e indica qual evidência falta. Uma exportação sanitizada da política pode esclarecer quem tem acesso. A ausência do arquivo, por si só, não comprova exposição pública.
+
+### CLI Go para Linux x86-64
+
+Baixe o [executável e a Skill](dist/lauren-go-1.2.1-linux-amd64.zip), confira o [SHA-256](dist/lauren-go-1.2.1-linux-amd64.zip.sha256) e extraia fora do projeto. Inclua a pasta no `PATH` ou use o caminho absoluto. O binário funciona sem Python, Node.js ou compilador. A instalação via `npx skills` e a distribuição da CLI são independentes. Há também [fontes para compilar offline](dist/lauren-go-1.2.1-source.zip).
+
+Experimente primeiro com dados fictícios.
+
+```sh
+lauren demo
+```
+
+Para a triagem, abra a raiz de um projeto cuja **árvore inteira** você tem autorização para ler.
 
 ```sh
 lauren audit .
 ```
 
-A CLI inventaria a árvore, identifica indícios de tecnologias e seleciona controles com justificativas. O Planner processa um item por vez e salva os resultados em `~/.lauren`. O painel no terminal mostra progresso, verificações aprovadas, itens em revisão, evidências e correções verificadas. Ao final, o relatório explica cada resultado e indica o próximo passo.
+O comando identifica linguagens e indícios de frameworks, seleciona controles com justificativas e salva cada resultado em `~/.lauren`. Acompanhe o progresso em `stderr` e receba o relatório em `stdout`. Para uma revisão limitada a arquivos específicos, use o [protocolo supervisionado](.agents/skills/security-audit/references/go-only.md). Em projetos exclusivos Go, a política `go-only` restringe os arquivos aceitos.
 
-| Quero | Comando |
+| Operação | Comando |
 | --- | --- |
-| Experimentar com dados fictícios | `lauren demo` |
 | Ampliar o roteiro e receber JSON | `lauren audit . --depth expert --format json` |
-| Retomar uma execução interrompida | `lauren audit . --audit ID --resume` |
-| Pedir priorização ao Ollama local | `lauren audit . --provider ollama --model NOME --allow-ai` |
-| Pedir priorização à OpenAI | `lauren audit . --provider openai --model NOME --allow-ai` |
+| Retomar a partir do ID exibido no painel | `lauren audit . --audit ID --resume` |
+| Priorizar com Ollama | `lauren audit . --provider ollama --model NOME --allow-ai` |
+| Priorizar com OpenAI | `lauren audit . --provider openai --model NOME --allow-ai` |
 
-**Como ler o resultado.** `100%` significa que o checklist selecionado foi processado. Há oito verificações locais objetivas, aplicadas conforme a stack. Um arquivo de teste presente, por exemplo, comprova só a presença do artefato. Regras de negócio, autorização e outros controles que dependem de prova adicional ficam em `NEEDS_REVIEW`. Use a Skill com o escopo específico para aprofundar esses itens. O pacote `npx skills` instala as instruções. O executável `lauren` vem na distribuição Go acima.
+O padrão é offline. Com autorização explícita, o modelo pode sugerir a ordem de até cinco controles a partir dos IDs selecionados. A OpenAI requer `OPENAI_API_KEY` no ambiente. A CLI preserva o plano local quando a resposta é inválida ou o provedor está indisponível. [Configuração e limites](docs/go.md)
 
-Se tiver autorização para arquivos específicos, use o fluxo supervisionado no Codex. Por exemplo, peça
+### Como interpretar o painel
 
-> $security-audit Use o motor Go com política go-only. Revise apenas orders.go e go.mod da fixture autorizada. Verifique se um erro de commit chega ao chamador. Preserve o projeto e registre as limitações.
+**100% indica que o checklist selecionado foi processado.** O catálogo compartilhado tem 534 controles. A CLI automática aplica até oito verificações objetivas de metadados e estrutura, conforme a tecnologia. A presença de um arquivo de teste, por exemplo, só comprova a existência do artefato.
 
-O padrão é offline. Com aprovação explícita, a IA recebe os identificadores dos controles selecionados e pode sugerir sua ordem. A OpenAI requer `OPENAI_API_KEY` no ambiente. [Configuração, privacidade e limites](docs/go.md) · [Exemplo reproduzível](examples/audit-cli.md) · [Cobertura dos testes Go](RESULTADOS.md#cli-go-na-versão-121)
-
-### Instalação das duas Skills pela CLI
-
-No projeto em que deseja usar as Skills, confira a origem e instale só o que precisar. Use Git, Node.js 22.20+ e npm com `npx`. O exemplo copia as duas Skills da versão [v1.2.1](https://github.com/mourapessoa/Security-Audit-Lauren/tree/v1.2.1) para o projeto atual.
-
-```sh
-npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren --list
-npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.2.1 --skill security-audit --skill secure-code --agent codex --project --copy
-```
-
-Depois, peça `$security-audit Revise apenas as mudanças deste PR. Verifique o isolamento por cliente e indique o que não conseguiu comprovar.` Para aplicar os critérios antes de editar, use `$secure-code`. Consulte o [guia de instalação](docs/installation.md) para escolher outra versão, instalar manualmente ou usar outro agente.
-
-## Checklists executáveis
-
-- [checklist-bigtry · 300 itens](.agents/skills/security-audit/references/checklist-bigtry.md) reúne controles técnicos, organizacionais e distribuídos, com atenção especial às cinco prioridades.
-- [big-checklistTry-down · mais 100 itens](.agents/skills/security-audit/references/big-checklistTry-down.md) cobre lacunas em delegação, cópias restauradas, dados derivados, agentes, transições e retirada de ativos.
-
-Cada item tem ID e uma frase explicando o motivo da verificação. Peça `$security-audit Use bigtry e bigtry-down neste escopo. Registre cada controle individualmente e sinalize as evidências que faltarem.` Defina o escopo e o orçamento antes de iniciar. No `init` supervisionado use `"checks":["bigtry","bigtry-down"]`. As caixas do Markdown são o roteiro. O estado individual fica no SQLite do Python ou no JSON do Go. [Configuração e limites](.agents/skills/security-audit/references/planner-loop.md)
-
-[Plano de verificação e pendências](CHECKLIST.md) · [Resultados medidos no laboratório](RESULTADOS.md)
-
-## Comece aqui
-
-1. Coloque a pasta [security-audit](.agents/skills/security-audit/) em `.agents/skills/` na raiz do projeto que você desenvolve. Se já estiver usando este repositório, a pasta está no lugar certo.
-2. Abra o projeto no Codex. Digite `$security-audit` e descreva a mudança, os arquivos autorizados, o ambiente e as restrições.
-3. Para manter histórico entre sessões, indique uma pasta privada de estado fora do projeto. Em Linux, escolha o supervisor Go com estado JSON ou o motor Python 3.10+ com SQLite. O exemplo executável abaixo funciona também em um terminal sem modelo de IA.
+O [exemplo da CLI](examples/audit-cli.md) usa um módulo Go com três arquivos fictícios. Esta é a última linha do painel interativo.
 
 ```text
-$security-audit Revise a exportação de pedidos antes do PR. Autorizo somente
-a leitura de src/export.py, api/openapi.yaml, requirements.txt e infra/bucket.tf.
-Verifique isolamento por cliente, minimização de dados, dependências e acesso
-ao bucket. Use apenas exemplos fictícios. Guarde a memória em um diretório
-privado fora do projeto. Entregue os dois relatórios e aguarde antes de corrigir.
+[============] 10/10 OK 4 REV 6 EV 7 FIX 0/0 code.ci
 ```
 
-Troque os caminhos pelos arquivos da sua mudança. Para uma revisão curta, limite o pedido a um controle e um componente. Em um projeto com mais de um cliente, reserve um diretório de estado por cliente e ambiente.
-
-### O que você recebe
-
-| Durante a entrega | O que conferir |
+| Campo | O que significa neste exemplo |
 | --- | --- |
-| Planejamento | Objetivo, lista de ativos, arquivos permitidos, controles, prioridades e lacunas. |
-| Revisão técnica | Por que cada tarefa existe, quem a recebeu, quais evidências foram observadas e quais conclusões ainda dependem de confirmação. |
-| Relatório executivo | Quantos riscos permanecem abertos, quais são os ativos afetados, cobertura e distribuição por severidade. |
-| Relatório técnico | Localização, impacto, evidência, ferramenta, recomendação, histórico e resultado dos retestes. |
+| `10/10` | Dez controles selecionados e processados. |
+| `OK 4` · `REV 6` | Quatro aprovações e seis itens `NEEDS_REVIEW`. |
+| `EV 7` | Sete evidências de metadados registradas. |
+| `FIX 0/0` | Nenhum achado registrado e nenhuma correção verificada. |
+| `code.ci` | Último controle processado. |
 
-**Exemplo fictício.** A política do bucket exige acesso restrito, mas o plano de infraestrutura consultado omite a política efetiva. O Worker de Cloud registra a lacuna como “Necessita validação”. A equipe pode fornecer uma exportação sanitizada da política e solicitar uma nova verificação. A falta de um arquivo, por si só, não confirma exposição pública.
+Use a Skill com a política esperada e as evidências do comportamento observado para avaliar permissões ou regras de negócio.
 
-Para acompanhar a execução, peça “mostre a cobertura por ativo e as pendências”. Para retomar, informe o projeto, a pasta de estado e o ID da auditoria. Após uma correção, peça “revalide apenas o achado de ID informado usando a revisão corrigida”. O histórico anterior fica disponível para comparação.
+## O que a Lauren verifica
 
-## Práticas reunidas
-
-| Parte da entrega | Controles cobertos |
+| Parte da entrega | Controles disponíveis para revisão |
 | --- | --- |
 | Código e frontend | Autenticação, sessões, injeções, navegador, segredos, consultas e isolamento de dados. |
 | APIs e regras de negócio | Permissões por objeto, função e campo, webhooks, pagamentos, limites, idempotência e replay. |
@@ -114,9 +134,36 @@ Para acompanhar a execução, peça “mostre a cobertura por ativo e as pendên
 | Implantação e operação | IAM, cloud, containers, Kubernetes, redes, inventários autorizados, backups e observabilidade. |
 | Privacidade e aplicações especializadas | LGPD, mobile, IoT, aplicações com IA, RAG e permissões de agentes. |
 
-A primeira revisão é estática e preserva os arquivos do projeto. OSINT, rede e pentest entram pela análise de inventários e relatórios autorizados já disponíveis. O motor não envia tráfego ao alvo. Aplique correções somente após autorização específica e revalide cada achado. Consulte o [checklist por controle](.agents/skills/security-audit/references/vulnerability-checklist.md).
+O [catálogo de controles](.agents/skills/security-audit/references/vulnerability-checklist.md) orienta a revisão. Para OSINT, rede e pentest, use inventários e relatórios autorizados já disponíveis. O motor não envia tráfego ao alvo. Compare os [exemplos executáveis e seus limites](docs/capabilities.md) com o que precisa comprovar na sua entrega.
 
-## A funcionalidade ficou pela metade?
+### Cinco verificações prioritárias
+
+O motor Python usa `verify` para comparar as amostras fornecidas com as políticas esperadas. Os [testes de aceitação](.agents/skills/security-audit/tests/test_engine.py) exercitam os seguintes casos.
+
+| Controle | Pergunta para o FDE | Evidência do laboratório |
+| --- | --- | --- |
+| [Authorization Matrix](examples/authorization-matrix/) | Quem pode ler cada pedido? | Seis decisões combinam dois perfis e três relações com o pedido. |
+| Cross-layer Analysis | O cliente autenticado continua o mesmo do frontend ao banco? | O teste distingue uma divergência no serviço de uma camada ausente no registro de execução. |
+| Business Logic | O valor cobrado respeita o preço, o desconto e o saldo? | O comparador verifica preço, reembolso, saldo e duplicidade de efeitos. |
+| Distributed Race Conditions | Duas reservas podem consumir o mesmo estoque? | Em testes locais, duas, quatro e oito threads disputam uma unidade. A versão atômica concede uma reserva. |
+| [AI Agent Security](examples/ai-agent-security/) | O agente pode executar uma ação fora das permissões da tarefa? | O teste verifica autorização, origem da instrução e aprovação de efeitos. |
+
+Para reproduzir o ciclo completo com pausa, retomada e reteste, execute na raiz do repositório.
+
+```bash
+python3 -B .agents/skills/security-audit/tests/demo.py
+```
+
+A demonstração cria pedidos fictícios em um banco temporário. O JSON contém os cinco controles, o relatório inicial, os relatórios finais, o painel e sete evidências. A [matriz de cobertura avançada](RESULTADOS.md#matriz-de-cobertura-avançada) descreve mais 20 contratos executáveis. O supervisor pode [gerar uma proposta de teste de regressão](.agents/skills/security-audit/references/planner-loop.md#comparadores-de-contratos-e-regressões) a partir de duas amostras verificadas.
+
+### Checklists executáveis
+
+- [checklist-bigtry · 300 itens](.agents/skills/security-audit/references/checklist-bigtry.md) reúne controles técnicos, organizacionais e distribuídos, com atenção especial às cinco prioridades.
+- [big-checklistTry-down · mais 100 itens](.agents/skills/security-audit/references/big-checklistTry-down.md) cobre lacunas em delegação, cópias restauradas, dados derivados, agentes, transições e retirada de ativos.
+
+Cada item tem ID e uma frase explicando o motivo da verificação. Peça `$security-audit Use bigtry e bigtry-down neste escopo. Registre cada controle individualmente e sinalize as evidências que faltarem.` Defina o escopo e o orçamento antes de iniciar. No `init` supervisionado use `"checks":["bigtry","bigtry-down"]`. As caixas do Markdown são o roteiro. O estado individual fica no SQLite do Python ou no JSON do Go. [Configuração e limites](.agents/skills/security-audit/references/planner-loop.md)
+
+### Revisão por linguagem
 
 Uma operação pode começar bem e retornar sucesso antes da confirmação ou sair por erro sem compensar uma escrita. Peça ao agente que identifique a última etapa comprovada. Inclua os caminhos autorizados para ativar os perfis.
 
@@ -129,57 +176,60 @@ os outros itens. Use só leitura e apresente o checklist complementar.
 
 | Arquivos | Exemplos de pontos que o agente confere |
 | --- | --- |
-| [Go](.agents/skills/security-audit/references/go-rust.md#go) | Erros, contexto, Commit, rollback e encerramento de goroutines |
+| [Go](.agents/skills/security-audit/references/go-rust.md#go) | Erros, contexto, `Commit`, rollback e encerramento de goroutines |
 | [Rust](.agents/skills/security-audit/references/go-rust.md#rust) | Result, Drop, cancelamento de futuros, blocos unsafe e features |
 | [Kotlin](.agents/skills/security-audit/references/kotlin-java.md#kotlin) | Nulabilidade, coroutines, Flow e transações com suspensão |
 | [Java](.agents/skills/security-audit/references/kotlin-java.md#java) | Fechamento de recursos, exceções, tarefas assíncronas, contexto de identidade e JDBC |
+| [Python e PHP](.agents/skills/security-audit/references/web-languages.md) | Fechamento de recursos, exceções, transações e encerramento da resposta |
+| [JavaScript e TypeScript](.agents/skills/security-audit/references/web-languages.md) | Promessas, contratos de saída, validação de dados em execução e tratamento de erros |
 
-O motor seleciona 7 critérios por linguagem a partir dos nomes de arquivos autorizados. O revisor confronta a obrigação com o trecho e as evidências. Se uma etapa obrigatória estiver parcial ou ausente, o Planner conduz **5 a 10 passagens** diferentes, com teto padrão de 10. Pode parar antes ao confirmar um achado, encontrar um bloqueio, concluir que o ponto é inaplicável ou ficar sem evidência para continuar. Uma anotação TODO sozinha fica como pista.
+O [perfil de cada linguagem](.agents/skills/security-audit/references/runtime.json) seleciona os critérios pelos arquivos autorizados. Quando a evidência indica uma etapa obrigatória parcial ou ausente, o Planner prevê **5 a 10 passagens** distintas. Pode encerrar mais cedo ao confirmar um achado, encontrar um bloqueio ou esgotar as evidências. Uma anotação TODO, sozinha, é uma pista.
 
-O Planner prioriza os demais controles disponíveis e monta uma lista de refinamento para os pontos sinalizados. O limite é de **100 itens complementares por auditoria**, com pendências explícitas. Os checklists BigTry continuam independentes. O [protocolo e os exemplos de entrada](.agents/skills/security-audit/references/planner-loop.md#etapas-incompletas-por-linguagem) mostram como retomar a revisão. A identificação é assistida por evidências do revisor. A CLI não compila nem executa a aplicação.
+O Planner mantém o restante do checklist em andamento e limita o refinamento a **100 itens adicionais por auditoria**. Consulte o [protocolo por linguagem](.agents/skills/security-audit/references/planner-loop.md#etapas-incompletas-por-linguagem) e o [exemplo de uma etapa incompleta](examples/incomplete-implementations/).
 
-## Cinco verificações prioritárias
+### Unified Security Intelligence
 
-A operação `verify` compara decisões e invariantes sobre amostras fornecidas. Os [testes de aceitação](.agents/skills/security-audit/tests/test_engine.py) exercitam estes casos.
-
-| Prioridade | Exemplo de resultado verificado em laboratório |
-| --- | --- |
-| Authorization Matrix | Seis decisões por papel e vínculo ao pedido. A autorização inicial diverge uma vez. A versão corrigida atende às seis decisões. |
-| Cross-layer Analysis | Um trace atravessa frontend, gateway, API, serviço e banco. A divergência no serviço é distinguida de uma camada ausente. |
-| Business Logic | Detecta divergência de preço, reembolso, saldo e duplicidade de efeitos na fixture. |
-| Distributed Race Conditions | Duas, quatro e oito threads disputam uma unidade em memória. A versão atômica concede apenas uma reserva. |
-| AI Agent Security | Confere permissões, origem de instruções e aprovação de efeitos. A CLI recusa Worker incompatível e adaptador sem permissão. |
-
-### Demonstração das cinco prioridades
-
-Na raiz, execute `python3 -B .agents/skills/security-audit/tests/demo.py`. O laboratório cria pedidos fictícios, registra a divergência de autorização, retoma o trabalho após uma pausa e termina os outros quatro controles. Em seguida, aplica a versão corrigida da regra na fixture e reavalia as seis decisões. A saída JSON inclui relatório inicial, relatórios finais, painel e sete evidências. O diretório de estado é temporário.
-
-A [matriz de cobertura avançada](RESULTADOS.md#matriz-de-cobertura-avançada) descreve 20 contratos executáveis adicionais. Para eles, o supervisor pode [gerar um teste de regressão](.agents/skills/security-audit/references/planner-loop.md#comparadores-de-contratos-e-regressões) a partir de duas amostras verificadas.
+- **Technical Security Assessment** analisa código, contratos de API e configurações da mudança. [Controles técnicos](.agents/skills/security-audit/references/vulnerability-checklist.md)
+- **Organizational Security Assessment** cobre 15 categorias, de gestão de identidades à continuidade do negócio. A revisão distingue uma política documentada de um controle em operação. Use identificadores de funções sem dados pessoais. [Organizational Security Intelligence](.agents/skills/security-audit/references/organizational-security.md)
+- **Attack Scenario Intelligence** relaciona achados de autorização, back-office, contas, integrações, privacidade, detecção e sistemas distribuídos. Regras de coocorrência produzem cenários teóricos. A revisão de um cenário sustentado exige vínculos observados. A confirmação do efeito conjunto exige prova independente. Os achados são contados uma vez. [Regras de correlação](.agents/skills/security-audit/references/attack-scenarios.md)
+- **Distributed Systems Security Intelligence** modela filas, timeouts, concorrência e falhas parciais com dados sintéticos. O System Behavior Graph projeta relações e traces documentados no mesmo diário. A simulação de escala agrupa operações por segundo virtual. [Exemplo com mensagens duplicadas](examples/distributed-systems/), [contratos distribuídos](.agents/skills/security-audit/references/distributed-security.md) e [limites de escala](.agents/skills/security-audit/references/scale.md)
 
 ## Como acompanhar uma avaliação
 
-Peça ao Codex “mostre os controles ainda sem evidência e as correções pendentes”. No modo Go, `audit` mostra o progresso em tempo real e `report` recupera o resultado. Na CLI Python, consulte `matrix` para verificar cada controle, `dashboard` para ver execuções, tempos e alertas, `evidence` para localizar as provas de cada achado e `replay` para reconstruir um ponto do histórico. Veja o [protocolo de consulta](.agents/skills/security-audit/references/planner-loop.md#consultas-de-acompanhamento).
+| Durante a entrega | O que conferir |
+| --- | --- |
+| Planejamento | Objetivo, lista de ativos, arquivos permitidos, controles, prioridades e lacunas. |
+| Revisão técnica | Por que cada tarefa existe, quem a recebeu, quais evidências foram observadas e quais conclusões ainda dependem de confirmação. |
+| Relatório executivo | Quantos riscos permanecem abertos, quais são os ativos afetados, cobertura e distribuição por severidade. |
+| Relatório técnico | Localização, impacto, evidência, ferramenta, recomendação, histórico e resultado dos retestes. |
 
-O [ensaio de capacidade](RESULTADOS.md#medição-de-capacidade) processou 10.000 unidades sintéticas com um pool de até quatro threads em um host. O [modelo de escala](.agents/skills/security-audit/references/scale.md) limita os lotes, serializa trabalho no mesmo ativo virtual e confere a integridade após falhas simuladas.
+### Duas fases com progresso independente
 
-## Duas fases com progresso independente
-
-O **Checklist Execution Engine** materializa os controles em formato inspirado em KitSpec. O Planner escolhe uma tarefa por vez ou atribui tarefas independentes até o limite configurado. Durante a avaliação, um achado é gravado com suas evidências e o checklist continua. `assessment-report` preserva a fotografia da fase A. Erros operacionais não viram achados.
+O **Checklist Execution Engine** transforma os controles em itens executáveis inspirados no formato KitSpec. O Planner escolhe uma tarefa por vez ou atribui tarefas independentes até o limite configurado. Durante a avaliação, um achado é gravado com suas evidências e o checklist continua. `assessment-report` preserva o relatório da fase A. Erros operacionais não viram achados.
 
 Na fase B, `FINDING_REMEDIATION`, cada achado passa por análise, proposta, decisão do operador e reteste. A tentativa inconclusiva preserva o último risco confirmado. Uma correção verificada mantém o registro histórico do teste que falhou. Veja [protocolo da CLI](.agents/skills/security-audit/references/planner-loop.md) e [reteste](.agents/skills/security-audit/references/evidence-management.md).
 
 O **Deep Security Analysis Engine** registra a condição principal em `STANDARD`, acrescenta variações e limites em `DEEP`, o padrão, e pede relações e impacto conjunto em `EXPERT`. O especialista propõe hipóteses com origem e evidência. O Planner prioriza subtestes e evita repetições. A avaliação do conteúdo é supervisionada pelo FDE.
 
-## Unified Security Intelligence
-
-- **Technical Security Assessment** analisa os artefatos autorizados da mudança. [Controles técnicos](.agents/skills/security-audit/references/vulnerability-checklist.md)
-- **Organizational Security Assessment** verifica 15 categorias de IAM a continuidade, distinguindo política, implantação, operação, eficácia e ausência de evidência. Use aliases de funções. [Organizational Security Intelligence](.agents/skills/security-audit/references/organizational-security.md)
-- **Attack Scenario Intelligence** relaciona achados de autorização, back-office, contas, integrações, privacidade, detecção e sistemas distribuídos. Regras de coocorrência produzem cenários teóricos. A revisão de um cenário sustentado exige vínculos observados. A confirmação do efeito conjunto exige prova independente. Os achados são contados uma vez. [Regras de correlação](.agents/skills/security-audit/references/attack-scenarios.md)
-- **Distributed Systems Security Intelligence** modela filas, timeouts, concorrência e falhas parciais com dados sintéticos. O System Behavior Graph projeta relações e traces documentados no mesmo diário. A simulação de escala agrupa operações por segundo virtual. [Contratos distribuídos](.agents/skills/security-audit/references/distributed-security.md) e [limites de escala](.agents/skills/security-audit/references/scale.md)
+No Go, `audit` mostra o progresso e `report` recupera o resultado. No Python, consulte `matrix` para cobertura, `dashboard` para execuções e alertas, `evidence` para as provas e `replay` para um ponto do histórico. Para retomar, use o mesmo motor, versão, projeto, pasta privada e ID. Separe o estado por cliente e ambiente. [Comandos de acompanhamento](.agents/skills/security-audit/references/planner-loop.md#consultas-de-acompanhamento)
 
 ## Como funciona o Security Intelligence Engine
 
-O objetivo é transformar um pedido de auditoria em um processo coordenado, verificável e reproduzível. A skill orienta o Codex na interpretação do pedido. O código mantém o estado, aplica limites e produz os relatórios. A arquitetura usa como referência conceitual o planejamento central e os dois grafos descritos publicamente pelo [ARTEX](https://github.com/pnw-labs/ARTEX_public).
+A Skill orienta o agente na interpretação do pedido. O motor mantém o estado, aplica limites e produz relatórios. O planejamento central e os dois grafos têm como referência conceitual o [ARTEX](https://github.com/pnw-labs/ARTEX_public).
+
+```text
+Planner -> Workers -> Evidence -> Dual Graph -> Planner
+```
+
+### Os quatro pilares
+
+1. O **Planner** consulta o escopo, as decisões e os controles pendentes. Só ele cria tarefas. A cada retorno, decide entre priorizar outro controle, verificar uma suspeita, aguardar ou encerrar.
+2. Os **Workers** recebem uma atribuição delimitada e os resultados relevantes. O especialista em APIs, por exemplo, pode registrar que o serviço de exportação depende do bucket já autorizado.
+3. **Evidence** exige referências técnicas para os achados, distingue hipóteses de fatos verificados e relaciona os retestes à descoberta original.
+4. O **Dual Graph** associa ativos e relações no Asset Graph a tarefas, evidências e decisões no Exploration Graph. Na próxima rodada, o Planner reavalia a prioridade dos ativos relacionados.
+
+<details>
+<summary>Ver diagrama de execução e pontos de aprovação</summary>
 
 ```mermaid
 flowchart TD
@@ -205,14 +255,10 @@ flowchart TD
 
 No comando `lauren audit`, o Intelligence Engine forma o inventário local antes do primeiro ciclo. Se a priorização por IA estiver habilitada, a sugestão chega ao Planner antes da primeira atribuição. O processamento local atualiza o painel com os resultados de cada item. O diálogo com o especialista e o reteste pertencem ao fluxo supervisionado.
 
-### Os quatro pilares
+</details>
 
-1. O **Planner** consulta o escopo, as decisões e os controles pendentes. Só ele cria tarefas. A cada retorno, decide entre priorizar outro controle, verificar uma suspeita, aguardar ou encerrar.
-2. Os **Workers** recebem uma atribuição delimitada e os resultados relevantes. O especialista em APIs, por exemplo, pode registrar que o serviço de exportação depende do bucket já autorizado.
-3. **Evidence** exige referências técnicas para os achados, distingue hipóteses de fatos verificados e relaciona os retestes à descoberta original.
-4. O **Dual Graph** associa ativos e relações no Asset Graph a tarefas, evidências e decisões no Exploration Graph. Na próxima rodada, o Planner reavalia a prioridade dos ativos relacionados.
-
-### As nove camadas e seu estágio atual
+<details>
+<summary>Consultar as nove camadas, os arquivos e o estágio de implementação</summary>
 
 | Camada | Responsabilidade e implementação | Estado |
 | --- | --- | --- |
@@ -230,64 +276,23 @@ No protocolo supervisionado, cada chamada de `plan` atribui até uma tarefa. O C
 
 Para mudar de provedor, implemente o [contrato de entrada e retorno](.agents/skills/security-audit/references/planner-loop.md). Para trocar uma ferramenta, preserve o resultado normalizado e o isolamento do adaptador. O controle de estado vincula cada operação à auditoria. A observabilidade usa os mesmos eventos para explicar decisões e mostrar os controles pendentes.
 
-## Experimente com dados fictícios
+</details>
 
-O exemplo usa Bash e Python. Ele cria uma pasta temporária e registra uma revisão fictícia de um contrato de API. Execute na raiz deste repositório. O estado fica em `$demo/estado` para consulta.
+O [ensaio de capacidade](RESULTADOS.md#medição-de-capacidade) processou 10.000 unidades sintéticas com um pool de até quatro threads em um host. O [modelo de escala](.agents/skills/security-audit/references/scale.md) limita os lotes, serializa trabalho no mesmo ativo virtual e confere a integridade após falhas simuladas.
 
-```bash
-demo=$(mktemp -d)
-mkdir "$demo/projeto"
-engine=(python3 -B -E -s .agents/skills/security-audit/scripts/engine.py)
-contexto=(--project "$demo/projeto" --state "$demo/estado" --audit exemplo)
+## Referência para agentes e mantenedores
 
-"${engine[@]}" init "${contexto[@]}" <<'JSON'
-{
-  "authorized": true, "authorization_ref": "demonstracao-ficticia",
-  "goal": "Revisar os campos da exportação",
-  "architecture": "API fictícia de pedidos",
-  "assets": [{
-    "key": "pedidos", "kind": "api", "source": "contrato fictício",
-    "confidence": "observed", "checks": ["api.fields"]
-  }]
-}
-JSON
+| Tarefa | Onde começar |
+| --- | --- |
+| Escolher a Skill e o escopo | [Desenvolvimento seguro](.agents/skills/secure-code/SKILL.md) · [Auditoria](.agents/skills/security-audit/SKILL.md) · [Roteamento por tarefa](docs/capabilities.md) |
+| Planejar e validar o retorno do especialista | [Planner e contratos](.agents/skills/security-audit/references/planner-loop.md) · [Perfis dos Workers](.agents/skills/security-audit/agents/workers/) · [Contrato de execução](.agents/skills/security-audit/references/runtime.json) |
+| Relacionar fontes, achados e retestes | [Dual Graph](.agents/skills/security-audit/references/dual-graph.md) · [Evidências](.agents/skills/security-audit/references/evidence-management.md) · [Severidade](.agents/skills/security-audit/references/severity-classification.md) |
+| Conferir implementação e limitações | [Arquitetura](.agents/skills/security-audit/references/architecture.md) · [Cobertura Go](RESULTADOS.md#cli-go-na-versão-121) · [Pendências](CHECKLIST.md) · [Contribuição](CONTRIBUTING.md) |
 
-tarefa=$("${engine[@]}" plan "${contexto[@]}" </dev/null |
-  python3 -c 'import json, sys; print(json.load(sys.stdin)["task"])')
-echo "{\"task\": \"$tarefa\", \"worker\": \"api\"}" |
-  "${engine[@]}" packet "${contexto[@]}"
+Para acompanhar uma tarefa do `init` aos relatórios, abra o [roteiro de revisão supervisionada de uma API](examples/supervised-audit.md). O exemplo inclui o pacote do Worker e uma resposta JSON fictícia.
 
-"${engine[@]}" submit "${contexto[@]}" <<JSON
-{
-  "contract": "security-audit/v1", "task": "$tarefa", "worker": "api",
-  "result": {
-    "outcome": "approved", "confidence": "high",
-    "review": {"condition": "Campos previstos", "variations": "Resumo e detalhe", "boundaries": "Somente contrato"},
-    "summary": "O contrato fictício declara apenas o total.",
-    "limitation": "Implementação fora da amostra.",
-    "recommendation": "Manter o teste de contrato.",
-    "evidence": [{
-      "kind": "metadata", "description": "Campos previstos no exemplo",
-      "result": "A lista contém apenas total.", "artifact": "exemplo-pedidos-v1",
-      "tool": "manual", "confidence": "high", "validation": "verified"
-    }]
-  }
-}
-JSON
-
-"${engine[@]}" plan "${contexto[@]}" </dev/null
-"${engine[@]}" metrics "${contexto[@]}" </dev/null
-"${engine[@]}" report "${contexto[@]}" --format executive </dev/null
-"${engine[@]}" report "${contexto[@]}" --format technical </dev/null
-```
-
-O resultado esperado é uma tarefa concluída, um controle aprovado e zero achados confirmados na amostra. Para ver decisões use `history` com `{"kind":"Decision"}` na entrada padrão. Para avaliar a situação de outro ativo, consulte seu histórico e suas limitações antes de concluir sobre o ambiente.
-
-## Instalação, dependências e validação
-
-- O motor Python usa a biblioteca padrão e grava um SQLite privado fora do projeto. O modo Go mantém o estado em JSON com gravação atômica e bloqueio local. Dispensa servidor e conta de provedor para o fluxo manual.
-- Os três adaptadores Bash são opcionais. Exigem Linux com Bubblewrap funcional e, conforme o controle, Semgrep, Gitleaks ou Trivy com base offline. Uma ferramenta ausente gera uma limitação registrada. [Limites e isolamento](.agents/skills/security-audit/references/infrastructure-security.md)
-- Para conferir o motor, execute `python3 -B -m unittest discover -s .agents/skills/security-audit/tests -v`. Os testes usam projetos fictícios, entradas simuladas e diretórios temporários.
+<details>
+<summary>Ver a estrutura dos diretórios e os módulos de cada motor</summary>
 
 ```text
 README.md e README.en.md
@@ -333,4 +338,18 @@ dist/                         Distribuições versionadas e checksums
 └── tests/                    Testes de integração simulados
 ```
 
-Consulte a [entrada da skill](.agents/skills/security-audit/SKILL.md) para conduzir uma revisão e a [arquitetura](.agents/skills/security-audit/references/architecture.md) para entender os limites de confiança e os pontos de extensão.
+</details>
+
+### Dependências e validação
+
+- O motor Python usa a biblioteca padrão e grava um SQLite privado fora do projeto. O modo Go mantém o estado em JSON com gravação atômica e bloqueio local. Dispensa servidor e conta de provedor para o fluxo manual.
+- Os três adaptadores Bash são opcionais. Exigem Linux com Bubblewrap funcional e, conforme o controle, Semgrep, Gitleaks ou Trivy com base offline. Uma ferramenta ausente gera uma limitação registrada. [Limites e isolamento](.agents/skills/security-audit/references/infrastructure-security.md)
+- Para conferir o motor, execute `python3 -B -m unittest discover -s .agents/skills/security-audit/tests -v`. Os testes usam projetos fictícios, entradas simuladas e diretórios temporários.
+
+### Distribuição
+
+[Plugin 1.2.1 em ZIP](dist/lauren-security-intelligence-1.2.1.zip) · [SHA-256](dist/lauren-security-intelligence-1.2.1.zip.sha256) · [Histórico de versões](CHANGELOG.md)
+
+[Catálogo no Skills.sh](https://skills.sh/mourapessoa/security-audit-lauren) · [secure-code](https://skills.sh/mourapessoa/security-audit-lauren/secure-code) · [security-audit](https://skills.sh/mourapessoa/security-audit-lauren/security-audit)
+
+O ZIP do plugin reúne as duas Skills. A submissão ao diretório da OpenAI continua pendente. Consulte o [guia de distribuição](docs/distribution.md).
