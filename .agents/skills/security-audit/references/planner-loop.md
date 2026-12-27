@@ -122,7 +122,7 @@ Repita com `accepted:false` e os mesmos demais valores. Use `regression` com os 
 }
 ```
 
-O retorno contém `source`, `source_sha256` e os IDs das duas verificações. O motor registra a geração e o hash. Ele não grava nem executa o código. Revise a fonte, o hash, os imports e o caminho confiável da própria skill. Somente no laboratório descartável, use o arquivo revisado com `python3 -B -I -S regressao.py /caminho/da/skill/scripts`. O [teste automatizado](../tests/test_contracts.py) demonstra o processo com limite de cinco segundos, ambiente vazio e diretório temporário. Para a evidência, registre a execução observada separadamente. A regressão valida o comparador em amostras fictícias. Uma correção do aplicativo requer reteste do próprio artefato autorizado.
+O retorno contém `source`, `source_sha256` e os IDs das duas verificações. O motor registra a geração e o hash. Ele não grava nem executa o código. Revise a fonte, o hash, os imports e o caminho confiável da própria skill. Antes de executar, exija autorização explícita para a regressão e revisão humana do artefato exato e das dependências. Compare o hash com o arquivo revisado. Restrinja a execução ao laboratório descartável, sem rede nem credenciais, com dados fictícios e limite de tempo. Se algum requisito faltar, mantenha a regressão como proposta pendente. O [teste automatizado](../tests/test_contracts.py) demonstra o processo com limite de cinco segundos, ambiente vazio e diretório temporário. Para a evidência, registre a execução observada separadamente. A regressão valida o comparador em amostras fictícias. Uma correção do aplicativo requer reteste do próprio artefato autorizado.
 
 ## Etapas incompletas por linguagem
 

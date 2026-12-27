@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1
+
+- Revalidate the complete list of relative files inside the Python adapter before any copy. Use directory descriptors for both ends and create private files exclusively.
+- Add regression tests for rejected paths, existing destinations, links and private copies.
+- Clarify how to handle credential metadata, advisory text and generated regression artifacts. The Go command retains its 1.2.0 behavior. Resume each run with its original version.
+
 ## 1.2.0
 
 - Run `lauren audit PATH` to inventory an authorized local tree, select controls, display live progress and produce a text or JSON report with private checkpoints.

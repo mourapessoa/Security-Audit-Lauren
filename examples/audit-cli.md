@@ -11,7 +11,7 @@ printf 'package demo\n' > "$lab/app/demo_test.go"
 lauren audit "$lab/app" --state "$lab/state" --audit entrega-42 --format json > "$lab/report.json"
 ```
 
-O painel chega a 10 de 10 itens processados no modo `deep`. O relatório da versão 1.2.0 registra sete evidências de metadados e nenhum achado confirmado.
+O painel chega a 10 de 10 itens processados no modo `deep`. O relatório da versão 1.2.1 registra sete evidências de metadados e nenhum achado confirmado.
 
 | Resultado | Controles | O que foi verificado |
 | --- | --- | --- |

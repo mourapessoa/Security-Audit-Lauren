@@ -43,7 +43,7 @@ Antes de escrever ou editar código, identifique o controle aplicável em [vetor
 
 Siga o [playbook](references/code-review-playbook.md). Comece pelo código autorizado. Confira contexto, versão e controles compensatórios. Para aplicação em operação, use relatórios, inventário de deploy e respostas sanitizadas fornecidos pelo responsável. Para provar isolamento, use usuários fictícios e uma política explícita em laboratório. Evite sondagens, dados reais e uso de segredos encontrados.
 
-Um prefixo público pode conter um identificador legítimo. Uma chave publicável do Supabase requer avaliação das políticas efetivas. Uma credencial privilegiada em função de servidor exige verificar seu fluxo até o bundle. CORS amplo em conteúdo público sem credenciais, HTML sanitizado, preço recalculado e erros exclusivos de desenvolvimento exigem avaliação contextual.
+Um prefixo público pode conter um identificador legítimo. Uma chave publicável do Supabase requer avaliação das políticas efetivas. Avalie a separação entre servidor e navegador por nomes de variáveis, relações de importação e metadados de build previamente sanitizados. Mantenha valores de credenciais, arquivos de segredos e bundles brutos fora da conversa e dos resultados de ferramentas. Se faltar evidência segura, solicite uma representação sem valores e marque a limitação. CORS amplo em conteúdo público sem credenciais, HTML sanitizado, preço recalculado e erros exclusivos de desenvolvimento exigem avaliação contextual.
 
 Use o [modelo de relatório](references/audit-report-template.md). Classifique evidência insuficiente como plausível ou inconclusiva. Documente a verificação que falta.
 

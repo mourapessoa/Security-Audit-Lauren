@@ -1,6 +1,6 @@
 # Resultados de laboratório
 
-## CLI Go na versão 1.2.0
+## CLI Go na versão 1.2.1
 
 Em Linux x86-64 com Go 1.26.12, os 37 testes Go de nível superior cobriram 1.360 de 1.360 instruções do pacote principal e 1 de 1 em `cmd/lauren`. O perfil foi conferido por contagem bruta com `-covermode=atomic`. Essa métrica descreve a execução do código Go durante os testes, sem medir a cobertura de segurança de um projeto.
 

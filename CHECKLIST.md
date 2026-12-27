@@ -74,3 +74,9 @@ Cada conclusão vale para o artefato e a amostra indicados. O [teste de aceitaç
 - [ ] Validar provedores reais com modelos, permissões de envio e orçamento do operador. Medir latência e custo por chamada.
 - [ ] Expandir o inventário agregado para limites explícitos entre subprojetos de um monorepo e medir a precisão do roteamento com mais amostras.
 - [ ] Adicionar verificações locais somente onde houver critérios reproduzíveis e casos que impeçam aprovação sem prova.
+
+## Revisão de distribuição
+
+- [x] Revalidar no adaptador Python as restrições já aplicadas pelo Planner. Conferir leitura e cópia em diretórios privados, sem seguir links nem sobrescrever arquivos, com `test_snapshot_validates_before_copy` e `test_private_snapshot_boundary`.
+- [x] Delimitar o uso de metadados de credenciais, avisos de terceiros e código gerado nas instruções das Skills.
+- [ ] Acompanhar a reavaliação externa do catálogo após a publicação. Conferir versão, data e contexto dos [avisos do Socket](https://skills.sh/mourapessoa/security-audit-lauren/security-audit/security/socket) e das avaliações Snyk de [security-audit](https://skills.sh/mourapessoa/security-audit-lauren/security-audit/security/snyk) e [secure-code](https://skills.sh/mourapessoa/security-audit-lauren/secure-code/security/snyk). A aprovação do CI interno não encerra avisos de terceiros.

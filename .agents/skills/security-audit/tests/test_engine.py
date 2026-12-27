@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from lab import ASSET, AUTH, INIT, SCRIPTS, Orders, addr, call, finding, observed, response, validate
+from adapters import snapshot
 from checklist import catalog
 from controls import agent_policy, business_rules, concurrent_reservation, layer_consistency
 from memory import Journal
@@ -28,6 +29,39 @@ class EngineTests(unittest.TestCase):
     def start(self, checks=None, **overrides):
         asset = {**ASSET, "checks": checks or ["api.object"], **overrides}
         return self.run_cmd("init", {**INIT, "assets": [asset]})
+
+    def test_snapshot_validates_before_copy(self):
+        project, dest = self.root / "project", self.root / "scratch"
+        project.mkdir()
+        dest.mkdir()
+        (project / "demo.py").write_text("fixture")
+        for name in ("", ".", "..", "/absolute", "dir/../sample", "dir//file", "demo.py", ".git/config"):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                snapshot(project, ["demo.py", name], dest)
+            self.assertEqual(list(dest.iterdir()), [])
+
+    def test_private_snapshot_boundary(self):
+        project, dest, other = (self.root / name for name in ("project", "scratch", "other"))
+        for directory in (project, dest, other):
+            directory.mkdir()
+        (project / "src").mkdir()
+        files = ["src/first.py", "src/second.py"]
+        for name in files:
+            (project / name).write_text("fixture")
+        (project / "link").symlink_to(project / "src", target_is_directory=True)
+        with self.assertRaises(OSError):
+            snapshot(project, ["link/first.py"], dest)
+        (dest / "src").symlink_to(other, target_is_directory=True)
+        with self.assertRaises(OSError):
+            snapshot(project, files, dest)
+        self.assertEqual(list(other.iterdir()), [])
+        (dest / "src").unlink()
+        snapshot(project, files, dest)
+        for name in files:
+            self.assertEqual((dest / name).read_text(), "fixture")
+            self.assertEqual((dest / name).stat().st_mode & 0o777, 0o600)
+        with self.assertRaises(FileExistsError):
+            snapshot(project, files, dest)
 
     def test_order_isolation_full_cycle(self):
         orders = Orders()

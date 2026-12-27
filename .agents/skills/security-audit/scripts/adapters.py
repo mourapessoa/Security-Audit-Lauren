@@ -9,22 +9,28 @@ import stat
 import subprocess
 import tempfile
 
-from memory import require
+from memory import relative, require
 
 BINPATH = "/usr/local/bin:/usr/bin:/bin"
 PROGRAM = {"static-analysis": "semgrep", "dependency-audit": "trivy", "secrets-audit": "gitleaks"}
 
 
 def snapshot(project, files, dest):
+    # Revalidar a lista inteira antes de qualquer leitura, inclusive em uma
+    # chamada direta do adaptador. O Planner também valida a atribuição.
+    require(isinstance(files, list) and 0 < len(files) <= 64, "Lista de arquivos inválida.")
+    names = [relative(name) for name in files]
+    require(len(set(names)) == len(names), "Arquivo repetido na atribuição.")
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
     total = 0
-    for name in files:
+    for name in names:
         # openat por componente evita seguir links inclusive durante a cópia.
         with contextlib.ExitStack() as stack:
-            fd = os.open(project, os.O_RDONLY | os.O_DIRECTORY)
+            fd = os.open(project, flags)
             stack.callback(os.close, fd)
             parts = Path(name).parts
             for directory in parts[:-1]:
-                fd = os.open(directory, os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+                fd = os.open(directory, flags, dir_fd=fd)
                 stack.callback(os.close, fd)
             fd = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
             src = stack.enter_context(os.fdopen(fd, "rb"))
@@ -33,9 +39,19 @@ def snapshot(project, files, dest):
             data = src.read(4 * 1024 * 1024 + 1)
             total += len(data)
             require(len(data) <= 4 * 1024 * 1024 and total <= 32 * 1024 * 1024, "Limite do snapshot excedido.")
-            target = dest / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(data)
+            # O destino privado também é percorrido por descritores. Nunca
+            # substituir um arquivo existente ou seguir links na saída.
+            out_dir = os.open(dest, flags)
+            stack.callback(os.close, out_dir)
+            for directory in parts[:-1]:
+                with contextlib.suppress(FileExistsError):
+                    os.mkdir(directory, 0o700, dir_fd=out_dir)
+                out_dir = os.open(directory, flags, dir_fd=out_dir)
+                stack.callback(os.close, out_dir)
+            out_fd = os.open(parts[-1], os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                             0o600, dir_fd=out_dir)
+            with os.fdopen(out_fd, "wb") as target:
+                target.write(data)
 
 
 def caps():
