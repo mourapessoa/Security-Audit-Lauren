@@ -4,6 +4,8 @@
 
 Two Agent Skills for developers and Forward Deployed Engineers (FDEs) who build and review software in customer environments. Use **secure-code** when making a change. Use **security-audit** to follow a control across layers, record the evidence and verify a fix.
 
+In the [illustrated lab example (Portuguese)](docs/assets/lauren-fde.png), a manager could read another organization's orders. The FDE uses **security-audit** to record the incorrect decision and repeat all [six authorization checks](examples/authorization-matrix/) after the fix. The [automated test](.agents/skills/security-audit/tests/test_engine.py#L66-L123) verifies that the audit history preserves the original failure and the successful retest.
+
 Consider an order export. A button, an API authorization rule and an object storage policy all affect who can download it. Lauren helps a reviewer connect those decisions, mark missing evidence and keep the initial review separate from remediation.
 
 [Download the portable plugin](dist/lauren-security-intelligence-1.2.1.zip) · [SHA-256](dist/lauren-security-intelligence-1.2.1.zip.sha256) · [Changelog](CHANGELOG.md)
