@@ -132,6 +132,20 @@ class EngineTests(unittest.TestCase):
         saved = self.run_cmd("correlate", raw)
         self.assertEqual(saved["validation_status"], "CONFIRMED")
         self.assertEqual(len(self.run_cmd("history", {"kind":"Finding"})), 2)
+        self.run_cmd("plan")
+        review = self.run_cmd("plan")
+        self.run_cmd("submit", validate(review, "false-positive", observed("Condição descartada.")))
+        current = self.run_cmd("scenarios")[saved["scenario_id"]]
+        self.assertEqual(current["validation_status"], "UNVALIDATED")
+        self.assertEqual(current["prior_status"], "CONFIRMED")
+        with self.assertRaises(ValueError):
+            self.run_cmd("correlate", raw)
+
+    def test_reuse_requires_same_tenant(self):
+        self.start(tenant="first")
+        with self.assertRaises(ValueError):
+            call(self.root, "init", {**INIT, "reuse": "sec-1", "assets": [
+                {**ASSET, "tenant": "second", "checks": ["api.object"]}]}, audit="sec-2")
 
     def test_catalog_routes(self):
         for check, row in catalog().items():
@@ -294,6 +308,21 @@ class EngineTests(unittest.TestCase):
 
 
 class PriorityTests(unittest.TestCase):
+    def test_demo_five_controls(self):
+        from demo import CHECKS, demonstrate
+        result = demonstrate()
+        self.assertEqual(list(result["checks"]), CHECKS)
+        self.assertEqual(len(result["retest"]["cells"]), 6)
+        self.assertFalse(result["retest"]["violations"] or result["retest"]["missing"])
+        self.assertIn("HIGH 1", result["before"])
+        self.assertIn("HIGH 0", result["after"]["executive"])
+        panel = result["dashboard"]
+        self.assertEqual(panel["state"], "closed")
+        self.assertEqual(panel["remediation"], {result["finding_id"]: "VERIFIED"})
+        self.assertEqual(panel["assessment"]["counts"]["FAILED"], 1)
+        self.assertEqual(panel["assessment"]["counts"]["PASSED"], 4)
+        self.assertEqual(len(result["evidence"]), 7)
+
     def test_layers(self):
         layers = {k:{"trace_id":"t1","tenant":"a","allowed":True} for k in ("frontend","api","gateway","service","database")}
         sample = {"tenant":"a","allowed":True,"trace_id":"t1","layers":layers}

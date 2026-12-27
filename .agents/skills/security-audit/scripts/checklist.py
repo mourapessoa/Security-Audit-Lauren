@@ -91,7 +91,7 @@ def specification(asset, check):
                 objective="Verificar se " + spec["expected_result"][0].lower() + spec["expected_result"][1:],
                 preconditions=["Escopo confirmado", "Artefato revisável e minimizado"],
                 test_method="Revisão estática de artefato autorizado",
-                tool_requirements=allowed_tools(category, asset, ""), actual_result=None, status="PENDING",
+                tool_requirements=allowed_tools(spec.get("base", check), asset, ""), actual_result=None, status="PENDING",
                 severity=None, finding_ids=[], evidence_ids=[], notes="", next_action="Aguardar seleção do Planner.")
 
 

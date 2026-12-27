@@ -49,21 +49,6 @@ def define_tests(j, audit, asset):
         j.add(audit, "Test", specification(asset, check), asset=asset["key"])
 
 
-def finding_status(rows):
-    statuses = {}
-    for e in rows:
-        if e["kind"] == "Finding":
-            statuses[e["id"]] = e["data"]["status"]
-        elif e["kind"] == "FindingLink" and e["data"]["status"] == "confirmed":
-            statuses[e["parent"]] = "confirmed"
-        elif e["kind"] == "Validation":
-            status = e["data"]["status"]
-            # Uma tentativa inconclusiva preserva o último diagnóstico comprovado.
-            if status != "unvalidated" or statuses[e["parent"]] in ("hypothesis", "suspected"):
-                statuses[e["parent"]] = status
-    return statuses
-
-
 def limits(data):
     return {
         "operations": integer(data.get("operations", 120), 1, 2000),
@@ -105,7 +90,7 @@ def adapt(j, audit, rows, task, result, receipt):
         spec = specification(scopes(rows)[task["asset"]], item["check"])
         spec.update(origin_test_id=item["test_id"], hypothesis_id=hid, title=data["description"],
                     description=data["validation_method"], objective=data["description"],
-                    tool_requirements=allowed_tools(item["category"], {"files": []}, hid))
+                    tool_requirements=allowed_tools(item.get("base", item["check"]), {"files": []}, hid))
         tid = j.add(audit, "Test", spec, asset=task["asset"], parent=hid)
         j.add(audit, "Investigation", {"status": "PRIORITIZED", "test_id": tid},
               parent=hid, asset=task["asset"])
@@ -193,7 +178,7 @@ def plan(j, audit, rows):
             if sum(t["worker"] == worker for t in tasks) >= budget["per_worker"]:
                 continue
             why = f"{purpose} · {item['title']} · prioridade {rank}"
-            tools = allowed_tools(item["category"], {"files": []}, fid) if fid else item["tool_requirements"]
+            tools = allowed_tools(base, {"files": []}, fid) if fid else item["tool_requirements"]
             previous = [t for t in tasks if t["data"]["test_id"] == item["test_id"] and t["data"]["purpose"] == purpose]
             data = {"execution_id": uuid.uuid4().hex, "correlation_id": item["test_id"],
                     "retry_count": len(previous), "depends_on": spec["depends_on"],

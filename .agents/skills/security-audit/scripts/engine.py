@@ -1,5 +1,6 @@
 """Intelligence Engine: uma transação por mensagem do supervisor."""
 import argparse
+from hashlib import sha256
 import json
 import sqlite3
 import sys
@@ -7,6 +8,7 @@ import sys
 from adapters import run_adapter, PROGRAM
 from distributed import behavior, simulate
 from controls import verify
+from contracts import regression_source
 from workload import run_workload
 from graphlib import TopologicalSorter
 from evidence import submit
@@ -45,7 +47,7 @@ def define_assets(j, audit, data, previous):
 
 def same_scope(rows, other):
     def signature(events):
-        return {a: (s["kind"], s["identity"], s["files"], s["checks"]) for a, s in scopes(events).items()}
+        return {a: (s["kind"], s["identity"], s["tenant"], s["files"], s["checks"]) for a, s in scopes(events).items()}
     require(other and signature(rows) == signature(other), "Compartilhamento exige o mesmo escopo autorizado.")
 
 
@@ -239,9 +241,28 @@ def execute(j, audit, op, raw):
         if receipt["findings"]:
             suggest_scenarios(j, audit, j.rows(audit))
         return receipt
-    if op in ("simulate", "scan", "verify"):
+    if op in ("simulate", "scan", "verify", "regression"):
         count = sum(e["kind"] in ("ToolExecution", "Simulation") for e in rows)
         budget = current_limits(rows)["operations"]
+    if op == "regression":
+        one("regression", task["data"]["allowed_tools"])
+        check = task["data"]["check"]
+        runs = [e for e in rows if e["task"] == task["id"] and e["kind"] == "ToolExecution"]
+        tests = {e["data"]["input_sha256"]: e["id"] for e in runs if e["data"]["adapter"] == "verify"}
+        before, after = raw["before"], raw["after"]
+        sources = [tests[one(digest(sample), tests)] for sample in (before, after)]
+        prior = next((e for e in runs if e["data"].get("sources") == sources), None)
+        require(prior or count < budget, "Orçamento de operações esgotado.")
+        anchor = {"asset": task["asset"], "task": task["id"], "worker": task["worker"]}
+        if not prior:
+            gate(j, audit, "regression", {}, **anchor)
+        source = regression_source(check, before, after)
+        data = {"adapter": "regression", "status": "generated", "sources": sources,
+                "source_sha256": sha256(source.encode()).hexdigest()}
+        if prior:
+            require(prior["data"] == data, "O modelo de regressão mudou. Revise a versão da skill.")
+        ref = prior["id"] if prior else j.add(audit, "ToolExecution", data, **anchor)
+        return {"execution": ref, **data, "source": source}
     if op == "verify":
         one("verify", task["data"]["allowed_tools"])
         prior = [e for e in rows if e["kind"] == "ToolExecution" and e["task"] == task["id"] and e["data"]["adapter"] == "verify"]
@@ -253,7 +274,8 @@ def execute(j, audit, op, raw):
         anchor = {"asset": task["asset"], "task": task["id"], "worker": task["worker"]}
         gate(j, audit, "verify", {}, **anchor)
         result = verify(task["data"]["check"], raw["sample"])
-        result.update(adapter="verify", input_sha256=signature, status="signal" if result["violations"] else "completed")
+        status = "signal" if result["violations"] else "incomplete" if result["missing"] else "completed"
+        result.update(adapter="verify", input_sha256=signature, status=status)
         eid = j.add(audit, "ToolExecution", result, **anchor)
         return {"execution": eid, **result}
     if op == "simulate":
@@ -294,7 +316,7 @@ def execute(j, audit, op, raw):
 
 def main():
     parser = argparse.ArgumentParser(description="Security Intelligence Engine. Entrada JSON por stdin. Saída JSON ou relatório Markdown.")
-    parser.add_argument("action", choices="init extend plan packet submit scan pause resume gate retest metrics history compare report finish budget checklist hypotheses correlate scenarios treat assessment-report simulate behavior verify approve cancel fail retry heartbeat inventory matrix dashboard evidence replay".split())
+    parser.add_argument("action", choices="init extend plan packet submit scan pause resume gate retest metrics history compare report finish budget checklist hypotheses correlate scenarios treat assessment-report simulate behavior verify regression approve cancel fail retry heartbeat inventory matrix dashboard evidence replay".split())
     parser.add_argument("--state", required=True, help="Diretório privado de estado fora do projeto")
     parser.add_argument("--project", required=True, help="Raiz do projeto autorizado")
     parser.add_argument("--audit", required=True, help="ID curto da auditoria")

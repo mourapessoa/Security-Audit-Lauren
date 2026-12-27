@@ -1,5 +1,6 @@
 """Hipóteses sobre controles e correlação de impactos documentados, sem interpretador de comandos."""
 from checklist import SEVERITIES
+from state_machine import finding_status
 from memory import digest, note, one, require
 
 DEPTHS = ("STANDARD", "DEEP", "EXPERT")
@@ -60,7 +61,14 @@ SCENARIO_STATES = ("THEORETICAL", "EVIDENCED", "REPRODUCED", "CONFIRMED", "UNVAL
 
 
 def scenarios(rows):
-    return {e["data"]["scenario_id"]: e["data"] for e in rows if e["kind"] == "Scenario"}
+    current = {e["data"]["scenario_id"]: e["data"] for e in rows if e["kind"] == "Scenario"}
+    states = finding_status(rows)
+    for sid, data in current.items():
+        if data["validation_status"] != "DISCARDED" and any(
+                states[fid] in ("false-positive", "fixed") for fid in data["related_findings"]):
+            current[sid] = dict(data, validation_status="UNVALIDATED", review_required=True,
+                                prior_status=data["validation_status"])
+    return current
 
 
 def correlate(j, audit, rows, raw):
@@ -95,6 +103,9 @@ def correlate(j, audit, rows, raw):
     for edge in relations:
         refs.update(edge["data"]["evidence"])
     if status in ("EVIDENCED", "REPRODUCED", "CONFIRMED"):
+        states = finding_status(rows)
+        require(all(states[fid] in ("confirmed", "still-vulnerable", "partial") for fid in members),
+                "Confirme as condições individuais antes de validar o cenário.")
         require(connected == set(assets), "Falta vínculo observado entre os ativos.")
         for part in path:
             require(any(evidence[k]["data"]["validation"] == "verified" for k in part["evidence_ids"]),
@@ -139,7 +150,9 @@ RULES = {
 
 def suggest_scenarios(j, audit, rows):
     """Projeta pares ou grupos de condições relacionadas sobre os ativos já observados."""
-    found = [e for e in rows if e["kind"] in ("Finding", "FindingLink") and e["data"]["status"] == "confirmed"]
+    states = finding_status(rows)
+    found = [e for e in rows if e["kind"] in ("Finding", "FindingLink") and e["data"]["status"] == "confirmed"
+             and states[e["id"] if e["kind"] == "Finding" else e["parent"]] == "confirmed"]
     existing = scenarios(rows)
     for key in {e["asset"] for e in found}:
         linked = related_assets(rows, key)

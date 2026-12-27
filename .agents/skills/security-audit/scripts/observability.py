@@ -4,7 +4,8 @@ from collections import Counter
 from datetime import datetime
 from analysis import hypotheses, scenarios
 from checklist import SEVERITIES, catalog, progress
-from planner import COST, current_limits, finding_status, scopes
+from planner import COST, current_limits, scopes
+from state_machine import finding_status
 from state_machine import assigned, phase, results, stage, task_states, treatment
 
 
@@ -63,7 +64,10 @@ def reports(rows, reason=""):
     goal = rows[0]["data"]["goal"]
     cov = coverage(rows)
     states = finding_status(rows)
-    findings = [e for e in rows if e["kind"] == "Finding"]
+    reviewed_severity = {e["parent"]: e["data"]["severity"] for e in rows
+                         if e["kind"] == "Validation" and e["data"]["status"] == "confirmed"}
+    findings = [dict(e, data=dict(e["data"], severity=reviewed_severity.get(e["id"], e["data"]["severity"])))
+                for e in rows if e["kind"] == "Finding"]
     unresolved = [f for f in findings if states[f["id"]] in ("confirmed", "still-vulnerable", "partial")]
     unresolved.sort(key=lambda e: SEVERITIES.index(e["data"]["severity"]))
     counts = Counter(f["data"]["severity"] for f in unresolved)
@@ -132,6 +136,8 @@ def reports(rows, reason=""):
         for s in scenarios(rows).values():
             report.append(f"- {s['title']} · {s['validation_status']} · {s['risk_level']} · {s['description']}")
             report.append(f"  - Potencial · {s['potential_impact']} · Observado · {s['observed_impact'] or 'sem comprovação conjunta'}")
+            if s.get("review_required"):
+                report.append("  - Condições alteradas após validação. Reavaliar o impacto residual.")
             report.append(f"  - Recomendações · {s['recommendations']}")
             if report is tech:
                 for condition in s["attack_path"]:

@@ -101,3 +101,25 @@ As operações abaixo usam os mesmos argumentos `--project`, `--state` e `--audi
 | `replay` | Recalcula métricas até o número `seq` de `history` fornecido em `{"through":25}`. Escolha um evento da auditoria após a definição dos testes. Sem número, usa o último evento. Não distribui tarefas nem repete operações. |
 
 Um controle com 100% de conclusão pode conter achados. Use `confirmed` e as limitações junto com o percentual. A contagem de itens não aplicáveis permanece separada na consulta `checklist`.
+
+## Comparadores de contratos e regressões
+
+Para as tarefas compatíveis, consulte [exemplos de entrada](../tests/test_contracts.py) e [campos e invariantes](../scripts/contracts.py). Use `verify` apenas se o Planner o incluiu em `allowed_tools`. Cada `sample` contém booleanos e contagens sintéticas. Compare a divergência com a política do projeto antes de identificar uma deficiência. O campo `missing` aponta lacunas. Uma execução com divergência ou lacuna vinculada impede aprovar o controle.
+
+Quando `regression` for permitido, valide duas amostras fictícias com `verify` na mesma tarefa, uma por chamada. Exemplo para `web.upload`, após receber um pacote do Worker Web.
+
+```json
+{"task":"ID","worker":"web","sample":{"size":101,"limit":100,"accepted":true,"type_verified":true,"executable":false}}
+```
+
+Repita com `accepted:false` e os mesmos demais valores. Use `regression` com os dois objetos de amostra.
+
+```json
+{
+  "task":"ID","worker":"web",
+  "before":{"size":101,"limit":100,"accepted":true,"type_verified":true,"executable":false},
+  "after":{"size":101,"limit":100,"accepted":false,"type_verified":true,"executable":false}
+}
+```
+
+O retorno contém `source`, `source_sha256` e os IDs das duas verificações. O motor registra a geração e o hash. Ele não grava nem executa o código. Revise a fonte, o hash, os imports e o caminho confiável da própria skill. Somente no laboratório descartável, use o arquivo revisado com `python3 -B -I -S regressao.py /caminho/da/skill/scripts`. O [teste automatizado](../tests/test_contracts.py) demonstra o processo com limite de cinco segundos, ambiente vazio e diretório temporário. Para a evidência, registre a execução observada separadamente. A regressão valida o comparador em amostras fictícias. Uma correção do aplicativo requer reteste do próprio artefato autorizado.

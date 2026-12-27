@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier, Lock
 
+from contracts import CONTRACTS, check_contract
 from memory import integer, one, require, short
 
 LAYERS = ("frontend", "gateway", "api", "service", "database")
@@ -113,6 +114,8 @@ BY_DOMAIN = {"auth": "authorization", "api": "authorization", "business": "busin
 
 
 def verify(check, raw):
+    if check in CONTRACTS:
+        return check_contract(check, raw)
     method = "layers" if check == "api.context" else BY_DOMAIN.get(check.partition(".")[0])
     one(method, CHECKS)
     return {"method": method, **CHECKS[method](raw)}

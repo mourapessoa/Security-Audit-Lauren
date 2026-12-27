@@ -14,6 +14,37 @@ A [aplicação de laboratório](.agents/skills/security-audit/tests/lab.py) usa 
 
 Os registros da avaliação e do reteste permanecem separados. O item inicial fica `FAILED` enquanto o tratamento chega a `VERIFIED`. O teste de correlação requer prova adicional para passar de condições individuais verificadas à confirmação de impacto conjunto. O ensaio de 400 itens valida IDs e fluxo individual. Ao marcar os 400 como inaplicáveis no projeto vazio, obtém-se zero controles comprovados.
 
+## Matriz de cobertura avançada
+
+A comparação abaixo usa como ponto de partida a revisão [169c27d](https://github.com/mourapessoa/Security-Audit-Lauren/commit/169c27d). O catálogo já descrevia os controles. A coluna “Antes” conta comparadores específicos exercitados neste conjunto de categorias. A coluna “Agora” indica quantos passaram pelos cenários sintéticos de divergência, lacuna e referência corrigida. Cada controle é vinculado a uma tarefa do Planner. A coluna de limites indica o que seria preciso verificar separadamente em uma implantação.
+
+| Categoria e ativo | Controle executado | Antes | Agora | Limite da evidência |
+| --- | --- | ---: | ---: | --- |
+| SSRF em serviço de saída | `injection.ssrf` | 0 | 1 | Contagem de saltos e política declarada |
+| HTTP Request Smuggling em proxy e origem | `web.framing` | 0 | 1 | Contagens e decisão declarada de encaminhamento |
+| Cache Poisoning e Deception em edge | `web.cache` | 0 | 1 | Particionamento e privacidade declarados |
+| Prototype Pollution em objetos | `injection.prototype` | 0 | 1 | Propriedades copiadas e estado do protótipo |
+| Desserialização no serviço | `injection.deserialize` | 0 | 1 | Schema aceito e reconstrução de dados |
+| Upload em aplicação | `web.upload` | 0 | 1 | Decisões de tamanho, tipo e isolamento |
+| Caminhos no armazenamento | `injection.path` | 0 | 1 | Confinamento e vínculos informados |
+| GraphQL no resolver | `api.graphql` | 0 | 1 | Campos e orçamento da consulta |
+| WebSocket no canal | `api.websocket` | 0 | 1 | Handshake e entrega após revogação |
+| OAuth, OIDC e SAML no provedor | `auth.federation` | 0 | 1 | Decisões comuns sobre identidade e sessão |
+| Custódia e ciclo de chaves | `secrets.keys` | 0 | 1 | Leitores e uso após retirada |
+| IAM e metadados de cloud | `cloud.metadata` | 0 | 1 | Identidade e permissões declaradas |
+| Containers e Kubernetes | `infra.container` e `cloud.orchestration` | 0 | 2 | Permissões, identidade e caminhos de rede |
+| CI/CD e cadeia de fornecimento | `supply.build` | 0 | 1 | Proveniência e correspondência de digest |
+| Ferramentas de agentes | `ai.agency` | 1 | 1 | Decisão sintética de autorização |
+| Recuperação de conta | `auth.recovery` | 0 | 1 | Uso único e sessões anteriores |
+| Gestão de credenciais | `credentials.lifecycle` | 0 | 1 | Responsável e revogação |
+| Consultas SQL | `injection.sql` | 0 | 1 | Contagem de parâmetros e estabilidade declarada |
+| Validação de payload | `api.payload` | 0 | 1 | Esquema e propriedades copiadas |
+| Failover | `balancing.failover` | 0 | 1 | Comparação do nó primário com a contingência |
+
+Os [20 contratos adicionais](.agents/skills/security-audit/tests/test_contracts.py) usam entradas normalizadas. O ensaio de integração registra 40 execuções de comparação, uma evidência da amostra de referência por controle e zero achados sobre sistemas reais. A [decisão do agente](.agents/skills/security-audit/tests/test_engine.py) já possuía um comparador próprio de permissões, testado com uma permissão excessiva e a recusa corrigida. A [demonstração](.agents/skills/security-audit/tests/demo.py) permite reproduzir o ciclo com as cinco prioridades em uma só auditoria.
+
+O teste de geração de regressões executa o código emitido para upload em processo temporário. O fluxo de geração para os outros 19 contratos usa o mesmo modelo e ainda carece de execução individual da fonte gerada. A cobertura de um projeto depende dos artefatos efetivamente examinados. Consulte `matrix` para as lacunas daquele escopo.
+
 ## Medição de capacidade
 
 Execute na raiz com Python e SQLite. A primeira linha valida a suíte. A segunda reproduz as medições em JSON.

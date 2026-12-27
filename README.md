@@ -73,6 +73,12 @@ A operação `verify` compara decisões e invariantes sobre amostras fornecidas.
 | Distributed Race Conditions | Duas, quatro e oito threads disputam uma unidade em memória. A versão atômica concede apenas uma reserva. |
 | AI Agent Security | Confere permissões, origem de instruções e aprovação de efeitos. A CLI recusa Worker incompatível e adaptador sem permissão. |
 
+### Demonstração das cinco prioridades
+
+Na raiz, execute `python3 -B .agents/skills/security-audit/tests/demo.py`. O laboratório cria pedidos fictícios, registra a divergência de autorização, retoma o trabalho após uma pausa e termina os outros quatro controles. Em seguida, aplica a versão corrigida da regra na fixture e reavalia as seis decisões. A saída JSON inclui relatório inicial, relatórios finais, painel e sete evidências. O diretório de estado é temporário.
+
+A [matriz de cobertura avançada](RESULTADOS.md#matriz-de-cobertura-avançada) descreve 20 contratos executáveis adicionais. Para eles, o supervisor pode [gerar um teste de regressão](.agents/skills/security-audit/references/planner-loop.md#comparadores-de-contratos-e-regressões) a partir de duas amostras verificadas.
+
 ## Como acompanhar uma avaliação
 
 Peça ao Codex “mostre os controles ainda sem evidência e as correções pendentes”. Pela CLI, consulte `matrix` para verificar cada controle, `dashboard` para ver execuções, tempos e alertas, `evidence` para localizar as provas de cada achado e `replay` para reconstruir um ponto do histórico. Veja o [protocolo de consulta](.agents/skills/security-audit/references/planner-loop.md#consultas-de-acompanhamento).
@@ -216,6 +222,7 @@ README.md
 │   ├── engine.py             Entrada da CLI
 │   ├── checklist.py          Projeção de testes KitSpec
 │   ├── controls.py           Cinco verificações prioritárias
+│   ├── contracts.py          Contratos defensivos e gerador de regressão
 │   ├── analysis.py           Hipóteses e cenários de risco
 │   ├── organization.py       Controles organizacionais
 │   ├── distributed.py        Modelos de eventos e transações

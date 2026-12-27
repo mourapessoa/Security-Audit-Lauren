@@ -18,7 +18,7 @@ Use `scenarios` para a projeção atual e `history` com `kind=Scenario` para ver
 
 - `EVIDENCED` exige vínculos observados e referência verificada para cada condição.
 - `REPRODUCED` e `CONFIRMED` exigem ainda `combined_evidence`, uma prova independente de teste controlado com confiança alta e `observed_impact`. O operador atesta escopo e suficiência da prova. Reprodução de laboratório tem alcance restrito ao laboratório.
-- Use `UNVALIDATED` quando faltar prova e `DISCARDED` após revisão desfavorável. Documente a razão. O cenário não soma outro achado. Após um reteste, revise as condições do cenário original antes de afirmar risco residual.
+- Use `UNVALIDATED` quando faltar prova e `DISCARDED` após revisão desfavorável. Documente a razão. O cenário não soma outro achado. Se um componente for corrigido ou descartado, a consulta passa a sinalizar `UNVALIDATED` e `review_required`, preservando a confirmação histórica. Revise as condições do cenário original antes de afirmar risco residual.
 
 ## Lições públicas usadas como referência
 

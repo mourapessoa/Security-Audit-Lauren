@@ -38,6 +38,7 @@ def record(j, audit, task, raw):
         ref = one(raw["execution_reference"], executions)
         data["execution_reference"] = ref
         execution = executions[ref]
+        require(execution["status"] != "generated", "Gerar o teste não comprova sua execução.")
         if data["validation"] == "verified":
             require(execution["status"] not in ("unavailable", "timeout", "error"),
                     "Erro operacional não comprova conclusão técnica.")
@@ -141,6 +142,10 @@ def submit(j, audit, rows, task, raw):
             status = one(f["status"], ("confirmed", "suspected", "hypothesis", "false-positive", "unvalidated"))
             statuses.append(status)
             refs = support(f["evidence"], entries, status in ("confirmed", "false-positive"))
+            if status == "confirmed":
+                require(any(e["validation"] == "verified" and e["confidence"] != "low"
+                            and e.get("divergence", True) for ref, e in entries if ref in refs),
+                        "Amostra sem divergência não comprova achado.")
             title, location = note(f["title"]), note(f["location"])
             default_type = "ORGANIZATIONAL_CONTROL_GAP" if category in CATEGORIES else "TECHNICAL_VULNERABILITY"
             classification = one(f.get("classification", default_type), TYPES)

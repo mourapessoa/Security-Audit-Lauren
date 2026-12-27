@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from memory import require
-from controls import BY_DOMAIN
+from controls import BY_DOMAIN, CONTRACTS
 from organization import CATEGORIES
 from distributed import CATEGORIES as DISTRIBUTED
 
@@ -25,10 +25,13 @@ def instructions(worker):
     return (directory / (worker + ".md")).read_text(encoding="utf-8")
 
 
-def allowed_tools(domain, spec, trigger):
+def allowed_tools(check, spec, trigger):
+    domain = check.partition(".")[0]
     tools = ["manual"]
-    if domain in BY_DOMAIN:
+    if check in CONTRACTS or domain in BY_DOMAIN:
         tools.append("verify")
+    if check in CONTRACTS:
+        tools.append("regression")
     if domain in DISTRIBUTED:
         tools.append("simulate")
     if domain in ADAPTERS and not trigger and spec["files"]:

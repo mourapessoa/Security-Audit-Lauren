@@ -22,8 +22,14 @@ Cada conclusão vale para o artefato e a amostra indicados. O [teste de aceitaç
 - [x] Medir [capacidade local e recuperação](RESULTADOS.md) em dez cenários, incluindo 10.000 unidades sintéticas, erro de gravação e interrupção da conexão.
 - [x] Conferir o histórico em modo de leitura, a matriz, o painel e o índice de evidências na retomada. Exigir prova própria para confirmar o impacto combinado.
 
+- [x] Validar [20 comparadores adicionais](RESULTADOS.md#matriz-de-cobertura-avançada), gerar e executar uma regressão para o contrato sintético de upload e reproduzir a revisão das cinco prioridades numa execução.
+- [x] Recusar o compartilhamento de histórico entre tenants diferentes e exigir nova avaliação do cenário quando uma condição for corrigida ou descartada.
+
 ## Critérios ainda pendentes
 
+- [ ] Validar execução dos demais testes gerados em laboratório e revisão de patches criados para um repositório de demonstração.
+- [ ] Ampliar o roteamento por disponibilidade de ferramenta, cotas por ferramenta e desempenho histórico. Medir circuit breakers, expiração de leases, telemetria por Worker e filas de exceção fora da simulação.
+- [ ] Validar coleta de inventário assistida em outras stacks, incluindo a equivalência entre versão implantada, configurações e artefatos fornecidos.
 - [ ] Medir distribuição entre máquinas com locks renováveis, heartbeat, recuperação de lease, fila persistente e consistência sob particionamento. O SQLite atual atende a um host.
 - [ ] Medir CPU, memória, custo real de IA e latência de provedores por implantação. Integrar telemetria e alertas quando houver consumidor autorizado.
 - [ ] Validar adaptadores opcionais com versões e bases offline compatíveis. Registrar limitações para cada ferramenta desconectada.

@@ -29,11 +29,29 @@ def stage(rows):
     return "FINDING_REMEDIATION" if any(e["kind"] == "AssessmentReport" for e in rows) else "ASSESSMENT"
 
 
+def finding_status(rows):
+    statuses = {}
+    for e in rows:
+        if e["kind"] == "Finding":
+            statuses[e["id"]] = e["data"]["status"]
+        elif e["kind"] == "FindingLink" and e["data"]["status"] == "confirmed":
+            statuses[e["parent"]] = "confirmed"
+        elif e["kind"] == "Validation":
+            status = e["data"]["status"]
+            # Uma tentativa inconclusiva preserva o último diagnóstico comprovado.
+            if status != "unvalidated" or statuses[e["parent"]] in ("hypothesis", "suspected"):
+                statuses[e["parent"]] = status
+    return statuses
+
+
 def treatment(rows):
     states = {}
     for e in rows:
         if e["kind"] == "Finding":
             states[e["id"]] = "FALSE_POSITIVE" if e["data"]["status"] == "false-positive" else "OPEN"
+        elif e["kind"] == "FindingLink" and e["data"]["status"] == "confirmed":
+            if states[e["parent"]] == "FALSE_POSITIVE":
+                states[e["parent"]] = "OPEN"
         elif e["kind"] == "Treatment":
             states[e["parent"]] = e["data"]["status"]
     return states
@@ -76,7 +94,7 @@ def transition(j, audit, rows, operation, reason, reference):
 
 def gate(j, audit, op, request, **anchor):
     # O catálogo é fechado. A aprovação registra decisão humana e não transforma atividade externa em comando.
-    local = {"review", "verify", "simulate", "static-analysis", "dependency-audit", "secrets-audit", "review-cve-record"}
+    local = {"review", "verify", "regression", "simulate", "static-analysis", "dependency-audit", "secrets-audit", "review-cve-record"}
     active = {"active-recon", "port-scan", "dynamic-test", "endpoint-automation", "pentest",
               "remediation", "installation"}
     category = 1 if op in local else 2 if op in active else 3
