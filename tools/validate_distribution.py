@@ -40,6 +40,11 @@ def validate_metadata():
                 continue
             path = (p.parent / link.split("#")[0]).resolve()
             require(path.is_relative_to(ROOT) and path.exists(), f"{p.name} broken link {link}")
+            # Skills must remain portable when only one directory is installed.
+            for name in NAMES:
+                skill = ROOT / ".agents/skills" / name
+                if p.is_relative_to(skill):
+                    require(path.is_relative_to(skill), f"{name} references a file outside its installed directory")
     for base in (ROOT / ".agents/skills", ROOT / "tools", ROOT / "examples"):
         for source in base.rglob("*.py"):
             ast.parse(source.read_text(encoding="utf-8"), filename=str(source))

@@ -102,9 +102,17 @@ class EngineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.run_cmd("treat", {"status": "REMEDIATING", "finding": fid, "reason": "Sem referência.", "authorized": False})
         for status in ("APPROVAL_REQUIRED", "REMEDIATING", "FIXED"):
+            if status == "REMEDIATING":
+                for ref in (AUTH["authorization_ref"], " request-lab "):
+                    with self.assertRaises(ValueError):
+                        self.run_cmd("treat", {**AUTH, "authorization_ref": ref, "status": status,
+                                               "finding": fid, "reason": "Reutilização indevida."})
+                self.assertEqual(self.run_cmd("metrics")["remediation"][fid], "APPROVAL_REQUIRED")
             if status == "FIXED":
                 self.assertFalse(orders.allowed("manager", 3, corrected=True))
-            self.run_cmd("treat", {**AUTH, "status": status, "finding": fid, "change": "revisao-2",
+            ref = "request-lab" if status == "APPROVAL_REQUIRED" else "approved-lab"
+            self.run_cmd("treat", {**AUTH, "authorization_ref": ref, "status": status,
+                                   "finding": fid, "change": "revisao-2",
                                    "regression": "Gerente restrito à organização.", "reason": "Ajuste da fixture."})
         self.run_cmd("retest", {**AUTH, "finding": fid, "change": "revisao-2"})
         retest = self.run_cmd("plan")
@@ -240,11 +248,32 @@ class EngineTests(unittest.TestCase):
             self.run_cmd("packet", {**addr(t), "worker": "cloud"})
         with self.assertRaises(ValueError):
             self.run_cmd("scan", {**addr(t), "adapter": "network"})
-        for op, category in [("review", 1), ("dynamic-test", 2), ("unknown", 3)]:
+        for op, category in [("review", 1), ("remediation", 2), ("unknown", 3)]:
             self.assertEqual(self.run_cmd("gate", {"asset":"orders", "operation":op})["category"], category)
         with self.assertRaises(ValueError):
             self.run_cmd("submit", response(t, "issue", findings=[finding("Sem prova")], evidence=[]))
         self.assertEqual(self.run_cmd("history", {"kind": "Finding"}), [])
+
+    def test_review_policy_and_external_actions(self):
+        self.start()
+        task = self.run_cmd("plan")
+        expected = {"project_access": "read_only", "production_access": "forbidden",
+                    "customer_data": "synthetic_only", "credential_disclosure": "forbidden",
+                    "external_tests": "forbidden", "remediation": "explicit_user_approval_per_finding"}
+        packet = self.run_cmd("packet", addr(task))
+        self.assertEqual(packet["review_policy"], expected)
+        packet["review_policy"]["production_access"] = "allowed"
+        forged = {**addr(task), "review_policy": packet["review_policy"]}
+        self.assertEqual(self.run_cmd("packet", forged)["review_policy"], expected)
+        for op in ("production-access", "customer-data", "credential-disclosure", "external-test",
+                   "port-scan", "pentest", "active-recon", "dynamic-test", "endpoint-automation"):
+            request = {"operation": op, "asset": "orders"}
+            self.assertEqual(self.run_cmd("gate", request)["verdict"], "blocked")
+            with self.assertRaises(ValueError):
+                self.run_cmd("gate", {**request, "decision": "approved", "reference": "fixture"})
+        with self.assertRaises(ValueError):
+            self.run_cmd("gate", {"operation": "remediation", "asset": "orders",
+                                  "decision": "approved", "reference": "fixture"})
 
     def test_concurrent_dispatch_and_dependencies(self):
         self.run_cmd("init", {**INIT, "limits":{"parallel": 2, "per_agent":2},

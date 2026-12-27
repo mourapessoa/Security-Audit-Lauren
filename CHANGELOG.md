@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.4
+
+- Apply the six read-only audit safeguards in the portable skills and forward the same `review_policy` to supervised Python and Go Workers.
+- Block external testing in the Python gate. Require a separate approval reference per correction in both runtimes. A reference records an operator decision and cannot authenticate it.
+- Document Claude Code, Codex and Cursor. Check installs in isolated profiles, validate relative links inside each skill and run the synthetic demo from each installed copy.
+
 ## 1.2.3
 
 - Add a Windows x64 ZIP with `lauren.exe`, the Go Skill and a separate SHA-256 checksum. Keep Linux x86-64 available and include both platforms in the offline source archive.

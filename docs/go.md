@@ -6,23 +6,23 @@ A revisão usa um supervisor local e o agente que já atende ao desenvolvedor. V
 
 | Ambiente | Entrega | Verificação |
 | --- | --- | --- |
-| Windows x64 | [lauren.exe e SKILL.md](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-windows-amd64.zip) | [SHA-256](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-windows-amd64.zip.sha256) |
-| Linux x86-64 sem toolchain | [Executável e SKILL.md](../dist/lauren-go-1.2.3-linux-amd64.zip) | [SHA-256](../dist/lauren-go-1.2.3-linux-amd64.zip.sha256) |
-| Compilação controlada, Go 1.25+ em Linux | [Fontes Go, testes e catálogos](../dist/lauren-go-1.2.3-source.zip) | [SHA-256](../dist/lauren-go-1.2.3-source.zip.sha256) |
+| Windows x64 | [lauren.exe e SKILL.md](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.4/dist/lauren-go-1.2.4-windows-amd64.zip) | [SHA-256](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.4/dist/lauren-go-1.2.4-windows-amd64.zip.sha256) |
+| Linux x86-64 sem toolchain | [Executável e SKILL.md](../dist/lauren-go-1.2.4-linux-amd64.zip) | [SHA-256](../dist/lauren-go-1.2.4-linux-amd64.zip.sha256) |
+| Compilação controlada, Go 1.25+ em Linux | [Fontes Go, testes e catálogos](../dist/lauren-go-1.2.4-source.zip) | [SHA-256](../dist/lauren-go-1.2.4-source.zip.sha256) |
 
 Baixe a versão e o checksum em uma estação autorizada. Compare com uma cópia de confiança, verifique a integridade e extraia para uma pasta privada. A entrada da Skill é `security-audit/SKILL.md`. No Linux, a extração pode exigir restaurar a permissão de execução do arquivo `lauren`. Guarde a pasta da Skill no diretório de Skills do usuário fora do repositório, como `$HOME/.agents/skills/security-audit/`, se o host permitir. Evite duas cópias ativas de mesmo nome. Configure o caminho aprovado do binário para o agente.
 
 ### Windows x64
 
-Baixe o [ZIP para Windows](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-windows-amd64.zip) e o [arquivo SHA-256](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-windows-amd64.zip.sha256) na mesma pasta. Abra o PowerShell nessa pasta. O exemplo verifica o ZIP antes de extrair e usa um diretório novo no perfil local.
+Baixe o [ZIP para Windows](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.4/dist/lauren-go-1.2.4-windows-amd64.zip) e o [arquivo SHA-256](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.4/dist/lauren-go-1.2.4-windows-amd64.zip.sha256) na mesma pasta. Abra o PowerShell nessa pasta. O exemplo verifica o ZIP antes de extrair e usa um diretório novo no perfil local.
 
 ```powershell
-$zip = "lauren-go-1.2.3-windows-amd64.zip"
+$zip = "lauren-go-1.2.4-windows-amd64.zip"
 $esperado = ((Get-Content -LiteralPath "$zip.sha256" -ErrorAction Stop) -split '\s+')[0]
 if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256 -ErrorAction Stop).Hash -ne $esperado) {
     throw "O SHA-256 do ZIP diverge do valor publicado."
 }
-$pasta = Join-Path $env:LOCALAPPDATA "Lauren\1.2.3"
+$pasta = Join-Path $env:LOCALAPPDATA "Lauren\1.2.4"
 if (Test-Path -LiteralPath $pasta) { throw "Escolha uma pasta nova." }
 Expand-Archive -LiteralPath $zip -DestinationPath $pasta -ErrorAction Stop
 $lauren = Join-Path $pasta "lauren.exe"
@@ -91,7 +91,9 @@ Sem as opções, a execução é offline. A CLI faz no máximo uma solicitação
 
 O modelo só recomenda até cinco IDs distintos já presentes. A lista final conserva todos os itens e o Planner continua responsável pela distribuição. O limite de resposta é 64 KiB, com timeout de 15 segundos e sem seguir redirecionamentos. O campo `advice.status` pode indicar `offline`, `applied`, `missing-key`, `unavailable` ou `invalid-response`. Na ausência de recomendação válida, o plano original continua. A retomada usa o estado salvo e dispensa nova chamada.
 
-## Usar no Codex
+## Usar no Claude Code, Codex ou outro agente
+
+Na conversa do Claude Code, comece o pedido com `/security-audit`. No Codex, use `$security-audit`. Outros clientes podem carregar a pasta `security-audit` conforme o [guia de instalação](installation.md). A primeira revisão é somente leitura sobre uma cópia local e sanitizada. Produção, dados reais de clientes, exposição de credenciais e testes externos ficam fora do escopo. Apresente cada correção e aguarde aprovação específica antes de editar em desenvolvimento.
 
 > $security-audit Use o supervisor Go em modo go-only. Limite o escopo a orders.go e go.mod da fixture autorizada. Antes de iniciar, confirme a pasta privada do estado. Verifique o tratamento de erro no commit. Registre o que não puder ser comprovado. Não altere o projeto.
 

@@ -1,6 +1,7 @@
 package lauren
 
 import (
+	"maps"
 	"slices"
 	"strings"
 )
@@ -294,7 +295,7 @@ func (a *audit) packet(t *task) any {
 			context = append(context, e)
 		}
 	}
-	return object{"contract": rules.Contract, "audit": a.ID, "task": t.ID, "asset": t.Asset, "worker": t.Worker,
+	return object{"review_policy": maps.Clone(rules.ReviewPolicy), "contract": rules.Contract, "audit": a.ID, "task": t.ID, "asset": t.Asset, "worker": t.Worker,
 		"assignment": t, "test": item, "language_profiles": profiles(t.Files), "instructions": read("agents/workers/" + t.Worker + ".md"),
 		"context": context, "restrictions": "Apenas revisão manual de material autorizado e minimizado. Sem rede ou execução do projeto."}
 }

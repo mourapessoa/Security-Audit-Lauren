@@ -18,7 +18,7 @@ The separate installation test requires Node.js 22.20+, npm, `diff` and registry
 bash tools/test-installation.sh
 ```
 
-The test installs from the current checkout into a clean directory. CLI telemetry is disabled during synthetic installation tests. The comparison includes every file under `.agents/skills`. Use a clean tree without caches or unrelated skills.
+The test installs from this checkout in an isolated Codex project and temporary personal profiles for Claude Code, Codex and Cursor. CLI telemetry is disabled during synthetic installation tests. The comparison includes every file under `.agents/skills`. Use a clean tree without caches or unrelated skills.
 
 ## Updating the distribution
 

@@ -202,6 +202,15 @@ func TestCancelledAnalysisAndIdempotentRetest(t *testing.T) {
 	l.run("retest", d, true)
 	for _, status := range []string{"APPROVAL_REQUIRED", "REMEDIATING", "FIXED"} {
 		d.Status = status
+		if status == "REMEDIATING" {
+			l.run("treat", d, true) // the request is not a decision
+			d.Ref = " " + config().Ref + " "
+			l.run("treat", d, true) // permission to read is not permission to edit
+			if l.findings()[0].Treatment != "APPROVAL_REQUIRED" {
+				t.Fatal("an invalid approval changed the finding")
+			}
+			d.Ref = "approved-fixture-v2"
+		}
 		if status == "FIXED" {
 			l.run("treat", d, true)
 			d.Regression = "commit regression passed"
@@ -225,6 +234,13 @@ func TestCancelledAnalysisAndIdempotentRetest(t *testing.T) {
 	}
 	for _, status := range []string{"APPROVAL_REQUIRED", "REMEDIATING"} {
 		d.Status = status
+		if status == "APPROVAL_REQUIRED" {
+			d.Ref = "request-fixture-v3"
+		} else {
+			d.Ref = "approved-fixture-v2"
+			l.run("treat", d, true) // a failed retest needs another decision
+			d.Ref = "approved-fixture-v3"
+		}
 		l.run("treat", d, false)
 	}
 	d.Status = "FIXED"
@@ -249,4 +265,28 @@ func TestRetryStopsAfterThreeAttempts(t *testing.T) {
 	if len(l.events("Retry")) != 2 || len(l.events("Task")) != 3 {
 		t.Fatal("retry limit")
 	}
+}
+
+func TestWorkerPolicyIsIndependentOfCaller(t *testing.T) {
+	l := fresh(t)
+	l.run("init", config(), false)
+	task := l.plan()
+	assigned := object{"task": task.ID, "worker": task.Worker}
+	policy := func() map[string]string {
+		return l.run("packet", assigned, false).(object)["review_policy"].(map[string]string)
+	}
+	want := map[string]string{
+		"project_access": "read_only", "production_access": "forbidden",
+		"customer_data": "synthetic_only", "credential_disclosure": "forbidden",
+		"external_tests": "forbidden", "remediation": "explicit_user_approval_per_finding",
+	}
+	first := policy()
+	if !reflect.DeepEqual(first, want) {
+		t.Fatal(first)
+	}
+	first["production_access"] = "allowed"
+	if !reflect.DeepEqual(policy(), want) {
+		t.Fatal("worker changed policy")
+	}
+	l.run("packet", object{"task": task.ID, "worker": task.Worker, "review_policy": first}, true)
 }

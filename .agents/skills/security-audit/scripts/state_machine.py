@@ -60,6 +60,11 @@ def change_treatment(j, audit, rows, raw, reference):
     finding = next(e for e in rows if e["id"] == fid)
     data = {"status": target, "reason": note(raw["reason"]), "reference": reference}
     if target == "REMEDIATING":
+        # A autorização de leitura e o pedido de aprovação não são decisões de correção.
+        previous = {e["data"]["authorization_ref"] for e in rows if e["kind"] == "Audit"}
+        previous.update(e["data"]["reference"] for e in rows if e["kind"] == "Treatment"
+                        and e["data"]["status"] in ("APPROVAL_REQUIRED", "REMEDIATING"))
+        require(reference not in previous, "Informe uma aprovação nova e específica para esta correção.")
         gate(j, audit, "remediation", {"decision": "approved", "reference": reference},
              asset=finding["asset"], parent=fid)
     if target == "FIXED":
@@ -89,14 +94,16 @@ def transition(j, audit, rows, operation, reason, reference):
 def gate(j, audit, op, request, **anchor):
     # O catálogo é fechado. A aprovação registra decisão humana e não transforma atividade externa em comando.
     local = {"review", "verify", "regression", "simulate", "static-analysis", "dependency-audit", "secrets-audit", "review-cve-record"}
-    active = {"active-recon", "port-scan", "dynamic-test", "endpoint-automation", "pentest",
-              "remediation", "installation"}
-    category = 1 if op in local else 2 if op in active else 3
+    approval = {"remediation", "installation"}
+    blocked = {"active-recon", "port-scan", "dynamic-test", "endpoint-automation", "pentest",
+               "production-access", "customer-data", "credential-disclosure", "external-test"}
+    category = 1 if op in local else 2 if op in approval else 3
     verdict = {1: "local-only", 2: "requires-operator", 3: "blocked"}[category]
-    data = {"operation": op if op in local | active else "outside-allowlist",
+    data = {"operation": op if op in local | approval | blocked else "outside-allowlist",
             "category": category, "verdict": verdict}
     if request.get("decision") is not None:
         require(category == 2 and request["decision"] in ("approved", "denied"), "Aprovação inválida.")
+        require(op != "remediation" or anchor.get("parent"), "Use treat para uma decisão de correção por achado.")
         data.update(operator_decision=request["decision"], reference=note(request["reference"]))
     j.add(audit, "Gate", data, **anchor)
     return data

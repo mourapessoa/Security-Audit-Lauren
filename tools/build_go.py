@@ -89,7 +89,7 @@ def parity(binary, folder):
         receipt = invoke("submit", dict(message, task=task["task"], worker=task["worker"]))
         following = invoke("plan")
         next_packet = invoke("packet", {"task": following["task"], "worker": following["worker"]})
-        outputs.append((task["worker"], task["check"], packet["contract"], packet["language_profiles"]["go"]["topics"],
+        outputs.append((task["worker"], task["check"], packet["contract"], packet["review_policy"], packet["language_profiles"]["go"]["topics"],
                         len(receipt["evidence"]), next_packet["test"]["title"]))
     require(outputs[0] == outputs[1], "Inconsistent planner response")
     print(f"Verified {len(native)} controls, Worker routing and first review round")

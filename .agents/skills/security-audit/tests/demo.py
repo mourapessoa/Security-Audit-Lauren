@@ -67,7 +67,7 @@ def run(root, orders):
     for state in ("APPROVAL_REQUIRED", "REMEDIATING", "FIXED"):
         if state == "FIXED" and orders.allowed("manager", 3, corrected=True):
             raise ValueError("Regressão ainda presente na fixture.")
-        call(root, "treat", {**AUTH, "finding": fid, "status": state, "change": "laboratorio-v2",
+        call(root, "treat", {**AUTH, "authorization_ref": "lab-" + state, "finding": fid, "status": state, "change": "laboratorio-v2",
              "regression": "A função corrigida bloqueou o outro tenant.", "reason": "Alteração fictícia autorizada."})
     call(root, "retest", {**AUTH, "finding": fid, "change": "laboratorio-v2"})
     task = call(root, "plan")

@@ -1,4 +1,4 @@
-"""Porta de entrada e saída para Codex, revisão humana ou outro provedor local."""
+"""Porta de entrada e saída para agentes compatíveis e revisão humana."""
 from memory import RUNTIME, require
 from checklist import checklist
 from workers import instructions
@@ -7,7 +7,8 @@ from language_review import route
 
 def packet(task, rows):
     ids = set(task["data"]["context"])
-    return {"language_profiles": route(task["data"]["files"]), "audit": task["audit"], "instructions": instructions(task["worker"]),
+    return {"review_policy": RUNTIME["review_policy"].copy(),
+            "language_profiles": route(task["data"]["files"]), "audit": task["audit"], "instructions": instructions(task["worker"]),
             "contract": RUNTIME["contract"], "task": task["id"], "worker": task["worker"],
             "asset": task["asset"], "assignment": task["data"],
             "test": checklist(rows)[task["data"]["test_id"]],

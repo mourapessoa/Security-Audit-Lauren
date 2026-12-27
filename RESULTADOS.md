@@ -1,5 +1,13 @@
 # Resultados de laboratório
 
+## Revisão e aprovação na versão 1.2.4
+
+- Em diretórios temporários, `skills@1.12.2` instalou as duas Skills nos perfis pessoais de Claude Code, Codex e Cursor e em um projeto Codex. As quatro cópias corresponderam aos arquivos de origem, executaram o laboratório sintético e chegaram a `VERIFIED`. Na instalação pessoal, a pasta da aplicação permaneceu vazia.
+- Os testes `test_review_policy_and_external_actions` e `TestWorkerPolicyIsIndependentOfCaller` verificaram a política de seis restrições entregue aos especialistas. As tentativas simuladas de liberar interação com produção e testes externos foram recusadas pelo `gate` Python.
+- O ciclo de tratamento nos dois motores recusou o uso da autorização de leitura ou do pedido de aprovação para iniciar uma correção. O teste Go também recusou a reutilização da aprovação após uma regressão malsucedida.
+- Em Linux x86-64, passaram 39 testes Python e 39 testes Go de nível superior. O perfil de cobertura Go registrou 1.401 de 1.401 instruções executadas.
+- A validação da instalação verifica arquivos e execução do laboratório. Ela não inclui sessões autenticadas dos clientes, chamadas a modelos ou interação com um ambiente de produção.
+
 ## CLI Go na versão 1.2.2
 
 Em Linux x86-64 com Go 1.26.12, os 38 testes Go de nível superior cobriram 1.377 de 1.377 instruções do pacote principal e 1 de 1 em `cmd/lauren`. A contagem bruta do perfil `-covermode=atomic` mede a execução dos testes Go.

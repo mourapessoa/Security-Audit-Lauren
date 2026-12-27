@@ -12,7 +12,7 @@ description: >-
 
 Answer in the user's language. Keep IDs, status values and CLI field names unchanged when translating the report.
 
-Identifique a mudança, os dados envolvidos e a fronteira entre cliente, servidor e terceiros. Confira stack e versões antes de escolher regras. Para revisão formal, evidências e progresso por controle, use também `$security-audit` quando disponível.
+Identifique a mudança, os dados envolvidos e a fronteira entre cliente, servidor e terceiros. Confira stack e versões antes de escolher regras. Para revisão formal, evidências e progresso por controle, consulte a Skill `security-audit` quando disponível. Use `/security-audit` no Claude Code ou `$security-audit` no Codex. Resolva as referências a partir da pasta desta Skill.
 
 Em Go, Rust, Kotlin ou Java, aplique também os [critérios de finalização por linguagem](references/vectors.md#conclusão-por-linguagem). Confira se cada operação iniciada é finalizada ou compensada nos caminhos de erro, cancelamento e retorno antecipado.
 
@@ -41,6 +41,8 @@ Antes de escrever ou editar código, identifique o controle aplicável em [vetor
 
 ## 2. Detectar
 
+Em uma auditoria, a primeira etapa é somente leitura. Não altere código ou configurações. Use uma cópia local autorizada e sanitizada, sem interagir com produção, acessar dados reais de clientes, revelar credenciais ou executar testes externos. Entregue o relatório e aguarde aprovação explícita do usuário para cada correção. Retomar a sessão ou trocar de agente mantém essas regras.
+
 Siga o [playbook](references/code-review-playbook.md). Comece pelo código autorizado. Confira contexto, versão e controles compensatórios. Para aplicação em operação, use relatórios, inventário de deploy e respostas sanitizadas fornecidos pelo responsável. Para provar isolamento, use usuários fictícios e uma política explícita em laboratório. Evite sondagens, dados reais e uso de segredos encontrados.
 
 Um prefixo público pode conter um identificador legítimo. Uma chave publicável do Supabase requer avaliação das políticas efetivas. Avalie a separação entre servidor e navegador por nomes de variáveis, relações de importação e metadados de build previamente sanitizados. Mantenha valores de credenciais, arquivos de segredos e bundles brutos fora da conversa e dos resultados de ferramentas. Se faltar evidência segura, solicite uma representação sem valores e marque a limitação. CORS amplo em conteúdo público sem credenciais, HTML sanitizado, preço recalculado e erros exclusivos de desenvolvimento exigem avaliação contextual.
@@ -49,6 +51,6 @@ Use o [modelo de relatório](references/audit-report-template.md). Classifique e
 
 ## 3. Corrigir
 
-Se o usuário pediu implementação, inclua as proteções no código solicitado. Numa auditoria inicial, proponha um ajuste por vez e obtenha autorização de correção. Trabalhe em ambiente isolado, mostre o diff, execute a regressão e repita a mesma prova. Para rotação ou revogação, RLS de produção, migrações, reescrita ampla, DNS, histórico Git e ações destrutivas, entregue o plano ao responsável e aguarde autorização específica. Remover uma credencial do código não revoga seu valor.
+Se o usuário pediu implementação, inclua as proteções no código solicitado. Numa auditoria inicial, proponha um ajuste por vez e obtenha autorização de correção. Trabalhe em ambiente isolado, mostre o diff, execute a regressão e repita a mesma prova. Para rotação ou revogação, RLS de produção, migrações, reescrita ampla, DNS, histórico Git e ações destrutivas, entregue o plano ao responsável e não faça a operação em produção. Remover uma credencial do código não revoga seu valor.
 
 Para outros agentes, adapte o modo de prevenção às instruções do projeto somente a pedido do responsável.

@@ -83,7 +83,7 @@ func runDemo(dir string) (output any, err error) {
 	call("plan", nil)
 	submit(call("plan", nil).(*task), false)
 	for _, status := range []string{"APPROVAL_REQUIRED", "REMEDIATING", "FIXED"} {
-		call("treat", decision{authorization: auth, Status: status, Finding: id, Reason: "Laboratório", Change: "fixture-v2", Regression: "Teste de erro de commit."})
+		call("treat", decision{authorization: authorization{true, "lab-" + status}, Status: status, Finding: id, Reason: "Laboratório", Change: "fixture-v2", Regression: "Teste de erro de commit."})
 	}
 	call("retest", decision{authorization: auth, Finding: id, Change: "fixture-v2"})
 	submit(call("plan", nil).(*task), true)

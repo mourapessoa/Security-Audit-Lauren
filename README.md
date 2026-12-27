@@ -2,7 +2,7 @@
 
 **Segurança de aplicações (AppSec) para desenvolvedores e para o FDE (Forward Deployed Engineer).**
 
-A Lauren reúne duas **Agent Skills para o Codex** e uma CLI em Go. Use [`secure-code`](.agents/skills/secure-code/SKILL.md) para prevenir falhas ao programar. Na auditoria de segurança, [`security-audit`](.agents/skills/security-audit/SKILL.md) organiza o checklist, correlaciona falhas entre componentes e registra as evidências do reteste.
+A Lauren reúne duas **Agent Skills para Claude Code, Codex, Cursor e outros agentes compatíveis** e uma CLI em Go. Use [`secure-code`](.agents/skills/secure-code/SKILL.md) para prevenir falhas ao programar. Na auditoria de segurança, [`security-audit`](.agents/skills/security-audit/SKILL.md) organiza o checklist, correlaciona falhas entre componentes e registra as evidências do reteste.
 
 [English](README.en.md) · [Instalação rápida](#instalação-rápida) · [Cobertura](#o-que-a-lauren-verifica) · [Arquitetura](#como-funciona-o-security-intelligence-engine) · [Resultados](RESULTADOS.md) · [Limites](CHECKLIST.md) · [Baixar CLI](#cli-go-para-windows-e-linux) · [Plugin](#distribuição)
 
@@ -37,22 +37,47 @@ python3 -B examples/run.py authorization-matrix
 
 | Objetivo | Ponto de entrada | Resultado |
 | --- | --- | --- |
-| Implementar ou alterar uma funcionalidade | [`$secure-code` no Codex](.agents/skills/secure-code/SKILL.md) | Regras de segurança para a stack e casos de teste para acessos permitidos e negados. |
-| Revisar um PR, investigar uma lacuna ou retestar uma correção | [`$security-audit` no Codex](.agents/skills/security-audit/SKILL.md) | Checklist por ativo, evidências, riscos e pendências com histórico. |
+| Implementar ou alterar uma funcionalidade | [`secure-code`](.agents/skills/secure-code/SKILL.md) | Regras de segurança para a stack e casos de teste para acessos permitidos e negados. |
+| Revisar um PR, investigar uma lacuna ou retestar uma correção | [`security-audit`](.agents/skills/security-audit/SKILL.md) | Checklist por ativo, evidências, riscos e pendências com histórico. |
 | Fazer uma triagem local da árvore autorizada | [`lauren audit .` no terminal](docs/go.md) | Inventário, seleção de controles, painel e relatório em texto ou JSON. |
 | Reproduzir cenários e gerar relatórios executivo e técnico | [Motor Python e SQLite](.agents/skills/security-audit/references/planner-loop.md) | Análise supervisionada, correlação entre ativos e reteste individual. |
 
-**Escopo seguro.** A primeira avaliação é estática. Trabalhe com artefatos autorizados e dados sintéticos. Mantenha dados pessoais e segredos fora das mensagens e evidências. Correções exigem aprovação específica. Consulte a [política de segurança](SECURITY.md).
-
 ## Instalação rápida
+
+### Claude Code e projetos em produção
+
+No computador de desenvolvimento, use Git, Node.js 22.20+ e npm para instalar a Skill no perfil do usuário. Confira a origem e eventuais cópias anteriores antes de confirmar. A instalação pessoal funciona em vários projetos e preserva o repositório da aplicação.
+
+```sh
+npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.2.4 --skill security-audit --agent claude-code --global --copy --no-telemetry
+```
+
+Abra o Claude Code em uma **cópia local autorizada e sanitizada** da versão implantada. Use o comando da [Skill pessoal](https://code.claude.com/docs/pt/skills) na conversa.
+
+```text
+/security-audit Revise o fluxo de exportação deste projeto e apresente as evidências e limitações.
+```
+
+A Skill já aplica seis regras. Você pode omiti-las do pedido.
+
+1. Preserve o código e as configurações durante a avaliação inicial.
+2. Mantenha o ambiente de produção fora do alcance da revisão.
+3. Não acesse dados reais de clientes. Use amostras fictícias.
+4. Mantenha credenciais fora de mensagens, arquivos de evidência e relatórios.
+5. Restrinja as verificações à análise local e a simulações isoladas. Testes externos são proibidos.
+6. Apresente a proposta e aguarde aprovação explícita do usuário para cada correção.
+
+Uma análise da cópia local não comprova a configuração implantada. A Skill orienta o agente, e os motores verificam transições e referências de aprovação. Restrinja também permissões de escrita, rede e integrações no cliente. Consulte a [política de segurança](SECURITY.md).
+
+Para o **Cursor**, troque `--agent claude-code` por `--agent cursor` e peça ao agente que use `security-audit`. No **Codex**, use `--agent codex` e invoque `$security-audit`. Consulte o [guia de instalação](docs/installation.md) para outros clientes.
 
 ### Skills para o Codex
 
-Use Git, Node.js 22.20+ e npm. Na pasta em que deseja instalar as Skills, confira a origem e os arquivos que serão copiados. O primeiro comando lista as opções e o segundo instala as duas Skills da [versão v1.2.3](https://github.com/mourapessoa/Security-Audit-Lauren/tree/v1.2.3).
+Use Git, Node.js 22.20+ e npm. Na pasta em que deseja instalar as Skills, confira a origem e os arquivos que serão copiados. O primeiro comando lista as opções e o segundo instala as duas Skills da [versão v1.2.4](https://github.com/mourapessoa/Security-Audit-Lauren/tree/v1.2.4).
 
 ```sh
 npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren --list
-npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.2.3 \
+npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.2.4 \
   --skill security-audit --skill secure-code \
   --agent codex --project --copy
 ```
@@ -72,19 +97,18 @@ Autorizo somente a leitura de src/export.py, api/openapi.yaml,
 requirements.txt e infra/bucket.tf. Verifique o isolamento por cliente,
 os dados exportados, as dependências e as permissões do bucket.
 Use dados fictícios. Liste evidências e lacunas nos dois relatórios.
-Aguarde minha aprovação antes de corrigir.
 ```
 
 Se o plano de infraestrutura omitir a política efetiva do bucket, o revisor registra `NEEDS_REVIEW` e indica qual evidência falta. Uma exportação sanitizada da política pode esclarecer quem tem acesso. A ausência do arquivo, por si só, não comprova exposição pública.
 
 ### CLI Go para Windows e Linux
 
-| Sistema | Baixar a versão 1.2.3 | Verificação |
+| Sistema | Baixar a versão 1.2.4 | Verificação |
 | --- | --- | --- |
-| Windows x64 | [**Baixar para Windows**](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-windows-amd64.zip) · `lauren.exe` | [SHA-256](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-windows-amd64.zip.sha256) |
-| Linux x86-64 | [**Baixar para Linux**](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-linux-amd64.zip) · `lauren` | [SHA-256](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-linux-amd64.zip.sha256) |
+| Windows x64 | [**Baixar para Windows**](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.4/dist/lauren-go-1.2.4-windows-amd64.zip) · `lauren.exe` | [SHA-256](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.4/dist/lauren-go-1.2.4-windows-amd64.zip.sha256) |
+| Linux x86-64 | [**Baixar para Linux**](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.4/dist/lauren-go-1.2.4-linux-amd64.zip) · `lauren` | [SHA-256](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.4/dist/lauren-go-1.2.4-linux-amd64.zip.sha256) |
 
-Confira o SHA-256 e extraia o ZIP fora do projeto. Cada pacote inclui a Skill e o executável nativo, que funciona sem Python, Node.js ou compilador. A instalação via `npx skills` é separada. Também há [fontes para compilar offline](dist/lauren-go-1.2.3-source.zip).
+Confira o SHA-256 e extraia o ZIP fora do projeto. Cada pacote inclui a Skill e o executável nativo, que funciona sem Python, Node.js ou compilador. A instalação via `npx skills` é separada. Também há [fontes para compilar offline](dist/lauren-go-1.2.4-source.zip).
 
 **Windows** — Abra o PowerShell na pasta extraída. Use `.\lauren.exe version` e `.\lauren.exe demo`. Para executar `lauren audit .` na raiz do projeto, inclua a pasta do executável no `PATH` ou siga o [guia para Windows](docs/go.md#windows-x64).
 
@@ -274,14 +298,14 @@ No comando `lauren audit`, o Intelligence Engine forma o inventário local antes
 | Intelligence Engine | `engine.py` coordena comandos e transações no Python. `automatic.go` conduz o ciclo local da CLI Go. | Implementada |
 | Planner | `planner.py` e `planner.go` decidem a próxima tarefa. `selection.go` propõe controles conforme o inventário. | Implementada |
 | Dual Graph | `memory.py` e projeções sobre eventos SQLite persistem relacionamentos e histórico por projeto e auditoria. | Implementada |
-| Workers | `workers.py` seleciona os 21 perfis em `agents/workers/`. O Codex ou um revisor executa a análise especializada. | Parcial |
+| Workers | `workers.py` seleciona os 21 perfis em `agents/workers/`. O agente escolhido ou um revisor executa a análise especializada. | Parcial |
 | Evidence | `evidence.py` registra evidências, achados, metadados HTTP minimizados e validações. | Implementada |
 | Tool Adapters | `adapters.py` oferece três verificações locais opcionais e isoladas. As demais ferramentas entram por evidência revisada. | Parcial |
 | LLM Providers | `providers.py` troca pacotes JSON com o revisor. `provider.go` integra OpenAI e Ollama para priorização opcional. | Parcial |
 | State Machine | `state_machine.py` controla pausa, retomada, atribuições e decisões de aprovação. | Implementada |
 | Observability | `observability.py` calcula cobertura e reservas. A CLI Go atualiza o painel após cada resultado persistido. | Implementada |
 
-No protocolo supervisionado, cada chamada de `plan` atribui até uma tarefa. O Codex ou outro cliente conduz o ciclo e pode distribuir tarefas independentes respeitando os limites. A CLI valida os retornos. As reservas de tokens são estimativas de planejamento. A medição do consumo faturado está pendente. Em `lauren audit` o ciclo local segue automaticamente até o relatório, sem executar o projeto ou aplicar correções.
+No protocolo supervisionado, cada chamada de `plan` atribui até uma tarefa. O cliente conduz o ciclo e pode distribuir tarefas independentes respeitando os limites. A CLI valida os retornos. As reservas de tokens são estimativas de planejamento. A medição do consumo faturado está pendente. Em `lauren audit` o ciclo local segue automaticamente até o relatório, sem executar o projeto ou aplicar correções.
 
 Para mudar de provedor, implemente o [contrato de entrada e retorno](.agents/skills/security-audit/references/planner-loop.md). Para trocar uma ferramenta, preserve o resultado normalizado e o isolamento do adaptador. O controle de estado vincula cada operação à auditoria. A observabilidade usa os mesmos eventos para explicar decisões e mostrar os controles pendentes.
 
@@ -296,7 +320,7 @@ O [ensaio de capacidade](RESULTADOS.md#medição-de-capacidade) processou 10.000
 | Escolher a Skill e o escopo | [Desenvolvimento seguro](.agents/skills/secure-code/SKILL.md) · [Auditoria](.agents/skills/security-audit/SKILL.md) · [Roteamento por tarefa](docs/capabilities.md) |
 | Planejar e validar o retorno do especialista | [Planner e contratos](.agents/skills/security-audit/references/planner-loop.md) · [Perfis dos Workers](.agents/skills/security-audit/agents/workers/) · [Contrato de execução](.agents/skills/security-audit/references/runtime.json) |
 | Relacionar fontes, achados e retestes | [Dual Graph](.agents/skills/security-audit/references/dual-graph.md) · [Evidências](.agents/skills/security-audit/references/evidence-management.md) · [Severidade](.agents/skills/security-audit/references/severity-classification.md) |
-| Conferir implementação e limitações | [Arquitetura](.agents/skills/security-audit/references/architecture.md) · [Cobertura Go](RESULTADOS.md#cli-go-na-versão-122) · [Pendências](CHECKLIST.md) · [Contribuição](CONTRIBUTING.md) |
+| Conferir implementação e limitações | [Arquitetura](.agents/skills/security-audit/references/architecture.md) · [Cobertura Go](RESULTADOS.md#revisão-e-aprovação-na-versão-124) · [Pendências](CHECKLIST.md) · [Contribuição](CONTRIBUTING.md) |
 
 Para acompanhar uma tarefa do `init` aos relatórios, abra o [roteiro de revisão supervisionada de uma API](examples/supervised-audit.md). O exemplo inclui o pacote do Worker e uma resposta JSON fictícia.
 
@@ -318,7 +342,7 @@ cmd/lauren/main.go            Entrada da CLI Go
 dist/                         Distribuições versionadas e checksums
 .agents/skills/secure-code/   Guardrails para desenvolvimento
 .agents/skills/security-audit/
-├── SKILL.md                  Instruções para o Codex
+├── SKILL.md                  Instruções para agentes compatíveis
 ├── agents/
 │   ├── planner.md            Delegação e supervisão
 │   └── workers/              21 perfis especializados
@@ -357,7 +381,7 @@ dist/                         Distribuições versionadas e checksums
 
 ### Distribuição
 
-[Plugin 1.2.3 em ZIP](dist/lauren-security-intelligence-1.2.3.zip) · [SHA-256](dist/lauren-security-intelligence-1.2.3.zip.sha256) · [Histórico de versões](CHANGELOG.md)
+[Plugin 1.2.4 em ZIP](dist/lauren-security-intelligence-1.2.4.zip) · [SHA-256](dist/lauren-security-intelligence-1.2.4.zip.sha256) · [Histórico de versões](CHANGELOG.md)
 
 [Catálogo no Skills.sh](https://skills.sh/mourapessoa/security-audit-lauren) · [secure-code](https://skills.sh/mourapessoa/security-audit-lauren/secure-code) · [security-audit](https://skills.sh/mourapessoa/security-audit-lauren/security-audit)
 

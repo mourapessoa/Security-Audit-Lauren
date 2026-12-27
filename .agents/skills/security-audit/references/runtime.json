@@ -1,5 +1,13 @@
 {
   "contract": "security-audit/v1",
+  "review_policy": {
+    "project_access": "read_only",
+    "production_access": "forbidden",
+    "customer_data": "synthetic_only",
+    "credential_disclosure": "forbidden",
+    "external_tests": "forbidden",
+    "remediation": "explicit_user_approval_per_finding"
+  },
   "cost": 1200,
   "languages": {
     "go": {

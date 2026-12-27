@@ -3,9 +3,9 @@
 | Component | Requirements | Validated behavior | Limits |
 | --- | --- | --- | --- |
 | Skill discovery | Agent Skills manifests | Two distinct names with YAML frontmatter, bilingual descriptions and optional OpenAI interface metadata | Ranking and implicit activation depend on the host |
-| CLI installation | Node.js 22.20+, npm, Git and `skills@1.12.2` | Discovery and installation from GitHub, matching skill files, installed demo verified | Other agent targets and global installation require their own validation |
+| CLI installation | Node.js 22.20+, npm, Git and `skills@1.12.2` | Isolated personal installations for Claude Code, Codex and Cursor, plus a Codex project installation. Compared both skills and ran each installed demo | No authenticated agent sessions tested. Other clients need independent verification |
 | `secure-code` | Reader for Markdown and relative references | Standalone guardrails and report template | No scanner or background process |
-| `security-audit` (Go) | [Standalone Linux x86-64 executable](go.md) or Go 1.25+ for a source build | Automatic inventory and control routing, terminal progress, supervised review, evidence, checkpoints and retest | Separate JSON storage. Optional OpenAI or Ollama prioritization tested with simulated responses. Scenario analysis stays in Python |
+| `security-audit` (Go) | [Windows x64 or Linux x86-64 executable](go.md) or Go 1.25+ for a source build | Automatic inventory and control routing, terminal progress, supervised review, evidence, checkpoints and retest | Separate JSON storage. Optional OpenAI or Ollama prioritization tested with simulated responses. Scenario analysis stays in Python |
 | `security-audit` (Python) | Linux, Python 3.10+ with SQLite and a private state directory for persistent use | Synthetic workflow, evidence, checkpoints and separate remediation progress | Single host, supervised review |
 | Optional local adapters | Bash, Bubblewrap and the applicable tool with local data | Shell syntax, help and handling of unavailable tools | No live tool or service validation in distribution tests |
 | Language profiles | Authorized filenames and supporting evidence | Go, Rust, Kotlin, Java, JavaScript, TypeScript, Python and PHP routing with synthetic examples | No compilation or language server |

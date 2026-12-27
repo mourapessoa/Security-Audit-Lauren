@@ -2,9 +2,9 @@
 
 **Application security (AppSec) for developers and Forward Deployed Engineers (FDEs).**
 
-Lauren combines two **Agent Skills for Codex** with a standalone Go CLI. Use [`secure-code`](.agents/skills/secure-code/SKILL.md) for secure coding guidance. During a security audit, [`security-audit`](.agents/skills/security-audit/SKILL.md) organizes the checklist, connects findings across components and records evidence from retests.
+Lauren combines two **Agent Skills for Claude Code, Codex, Cursor and other compatible agents** with a standalone Go CLI. Use [`secure-code`](.agents/skills/secure-code/SKILL.md) for secure coding guidance. During a security audit, [`security-audit`](.agents/skills/security-audit/SKILL.md) organizes the checklist, connects findings across components and records evidence from retests.
 
-[Português](README.md) · [Install for Codex](#install-for-codex) · [Go CLI](#go-only-environments) · [Coverage](#what-is-included) · [Architecture](#how-it-works) · [Lab results](RESULTADOS.md) · [Limits](CHECKLIST.md) · [Downloads](#distribution)
+[Português](README.md) · [Install a skill](#install-a-skill) · [Go CLI](#go-only-environments) · [Coverage](#what-is-included) · [Architecture](#how-it-works) · [Lab results](RESULTADOS.md) · [Limits](CHECKLIST.md) · [Downloads](#distribution)
 
 ```text
        ▄█▄         LAUREN  //  APPSEC LAB
@@ -42,13 +42,33 @@ python3 -B examples/run.py authorization-matrix
 
 Consider an order export. A button, an API authorization rule and an object storage policy all affect who can download it. A reviewer can relate those decisions to the same asset, flag missing evidence and request a retest after an approved fix.
 
+## Install a skill
+
+### Claude Code and deployed applications
+
+Use Git, Node.js 22.20+ and npm on your development machine. Review the source and any existing copy before installing this [personal skill](https://code.claude.com/docs/en/skills).
+
+```sh
+npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.2.4 --skill security-audit --agent claude-code --global --copy --no-telemetry
+```
+
+Open Claude Code in an authorized, sanitized local copy of the deployed revision and enter this request in the conversation.
+
+```text
+/security-audit Review the export flow and report evidence and limitations.
+```
+
+The first assessment is read-only. Production access, real customer data, credential disclosure and external testing are prohibited. Each fix requires explicit user approval after the proposed change is presented. The agent must report what the local evidence cannot establish about production. Limit permissions in the host as well. The workflow records an approval reference and relies on the operator to attest to the decision.
+
+For a personal installation in Cursor or Codex, replace `--agent claude-code` with `--agent cursor` or `--agent codex`. See [installation and compatibility](docs/installation.md).
+
 ## Install for Codex
 
-Use Git, Node.js 22.20+ and npm. Run from the project where you want to install both skills from [v1.2.3](https://github.com/mourapessoa/Security-Audit-Lauren/tree/v1.2.3). Inspect the source and review the proposed installation scope before confirming.
+Use Git, Node.js 22.20+ and npm. Run from the project where you want to install both skills from [v1.2.4](https://github.com/mourapessoa/Security-Audit-Lauren/tree/v1.2.4). Inspect the source and review the proposed installation scope before confirming.
 
 ```sh
 npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren --list
-npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.2.3 \
+npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.2.4 \
   --skill security-audit --skill secure-code \
   --agent codex --project --copy
 ```
@@ -66,12 +86,12 @@ Name the approved files, the environment and the question to answer. Keep creden
 
 ## Go-only environments
 
-| System | Download v1.2.3 | Checksum |
+| System | Download v1.2.4 | Checksum |
 | --- | --- | --- |
-| Windows x64 | [Download for Windows](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-windows-amd64.zip) · `lauren.exe` | [SHA-256](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-windows-amd64.zip.sha256) |
-| Linux x86-64 | [Download for Linux](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-linux-amd64.zip) · `lauren` | [SHA-256](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-linux-amd64.zip.sha256) |
+| Windows x64 | [Download for Windows](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.4/dist/lauren-go-1.2.4-windows-amd64.zip) · `lauren.exe` | [SHA-256](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.4/dist/lauren-go-1.2.4-windows-amd64.zip.sha256) |
+| Linux x86-64 | [Download for Linux](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.4/dist/lauren-go-1.2.4-linux-amd64.zip) · `lauren` | [SHA-256](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.4/dist/lauren-go-1.2.4-linux-amd64.zip.sha256) |
 
-[Offline Go source](dist/lauren-go-1.2.3-source.zip) · [Go guide](docs/go.md)
+[Offline Go source](dist/lauren-go-1.2.4-source.zip) · [Go guide](docs/go.md)
 
 In PowerShell, run `.\lauren.exe version` and `.\lauren.exe demo` from the extracted folder. For audits, put that folder on your `PATH` or run the executable by its full path. Allow Lauren to create a private state folder on local NTFS storage outside your project.
 
@@ -129,6 +149,6 @@ See the [architecture diagram](README.md#como-funciona-o-security-intelligence-e
 
 ## Distribution
 
-[Download the portable plugin](dist/lauren-security-intelligence-1.2.3.zip) · [SHA-256](dist/lauren-security-intelligence-1.2.3.zip.sha256) · [Changelog](CHANGELOG.md)
+[Download the portable plugin](dist/lauren-security-intelligence-1.2.4.zip) · [SHA-256](dist/lauren-security-intelligence-1.2.4.zip.sha256) · [Changelog](CHANGELOG.md)
 
 [Skills.sh catalog](https://skills.sh/mourapessoa/security-audit-lauren) · [secure-code](https://skills.sh/mourapessoa/security-audit-lauren/secure-code) · [security-audit](https://skills.sh/mourapessoa/security-audit-lauren/security-audit) · [Distribution guide](docs/distribution.md)

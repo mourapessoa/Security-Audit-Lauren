@@ -28,6 +28,7 @@ type adapter struct {
 	Tool, Tests, Reference string
 }
 type policy struct {
+	ReviewPolicy                  map[string]string `json:"review_policy"`
 	Contract                      string
 	Cost                          int
 	Languages                     map[string]adapter

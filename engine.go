@@ -7,9 +7,10 @@ import (
 	"io"
 	"os"
 	"slices"
+	"strings"
 )
 
-const version = "1.2.3"
+const version = "1.2.4"
 
 type decision struct {
 	authorization
@@ -87,6 +88,17 @@ func (a *audit) decide(op string, d decision) any {
 	}
 	text(d.Reason)
 	require(slices.Contains(rules.Transitions[f.Treatment], d.Status), "Transição de tratamento inválida.")
+	if d.Status == "REMEDIATING" {
+		const msg = "Informe uma aprovação nova e específica para esta correção."
+		d.Ref = strings.TrimSpace(d.Ref)
+		require(d.Ref != strings.TrimSpace(a.Scope.Ref), msg)
+		for _, event := range a.events("Treatment") {
+			if event.Data["status"] == "APPROVAL_REQUIRED" || event.Data["status"] == "REMEDIATING" {
+				ref, _ := event.Data["reference"].(string)
+				require(d.Ref != strings.TrimSpace(ref), msg)
+			}
+		}
+	}
 	data := object{"reference": d.Ref, "reason": d.Reason}
 	if d.Status == "FIXED" {
 		fields(d.Change, d.Regression)

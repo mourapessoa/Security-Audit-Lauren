@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "lauren-security-intelligence",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "description": "Secure coding guardrails and evidence-based AppSec reviews for developers and Forward Deployed Engineers.",
   "author": {
     "name": "mourapessoa",
