@@ -6,7 +6,7 @@
 
 A **security-audit** reúne práticas de segurança que um FDE precisa aplicar enquanto desenvolve e integra software no ambiente do cliente. Você descreve a mudança e o que autoriza revisar. A skill organiza o trabalho, associa cada conclusão à evidência que a sustenta e indica o que corrigir ou confirmar antes da entrega.
 
-![Como a Lauren ajuda o FDE. No laboratório, o FDE define quem pode consultar pedidos, registra um acesso indevido em seis cenários e confirma que os seis passam após a correção.](docs/assets/lauren-fde.png)
+![Agente robótico com boné da Lauren ao lado de duas matrizes de permissões. No laboratório, o FDE identifica um acesso indevido em seis cenários e confirma que os seis passam após a correção.](docs/assets/agente-lauren-fde.png)
 
 No [exemplo de laboratório](examples/authorization-matrix/), um gerente conseguia consultar pedidos de outra organização. Com a **security-audit**, o FDE registra a decisão incorreta e repete os seis testes após a correção. O [teste automatizado](.agents/skills/security-audit/tests/test_engine.py#L66-L123) confirma que o histórico preserva a falha original e a evidência do reteste.
 
