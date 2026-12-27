@@ -120,7 +120,10 @@ func TestStateCreationAndInputErrors(t *testing.T) {
 }
 
 func TestLabSetupErrors(t *testing.T) {
-	t.Setenv("TMPDIR", filepath.Join(t.TempDir(), "absent"))
+	missing := filepath.Join(t.TempDir(), "absent")
+	for _, key := range []string{"TMPDIR", "TMP", "TEMP"} {
+		t.Setenv(key, missing)
+	}
 	if v, err := demo(); v != nil || err == nil || err.Error() != "Sem área temporária." {
 		t.Fatal(v, err)
 	}

@@ -11,7 +11,7 @@ printf 'package demo\n' > "$lab/app/demo_test.go"
 lauren audit "$lab/app" --state "$lab/state" --audit entrega-42 --format json > "$lab/report.json"
 ```
 
-O painel chega a 10 de 10 itens processados no modo `deep`. O relatório da versão 1.2.2 registra sete evidências de metadados e nenhum achado confirmado.
+O painel chega a 10 de 10 itens processados no modo `deep`. O relatório da versão 1.2.3 registra sete evidências de metadados e nenhum achado confirmado.
 
 | Resultado | Controles | O que foi verificado |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ Com a mesma pasta temporária, abra uma auditoria em modo texto e com outro ID. 
 ```text
        ▄█▄         LAUREN  //  SECURITY AUDIT
    ▄▄██▀ ▀██▄▄     ───────────────────────────
- ██▀         ▀██   versão   v1.2.2
+ ██▀         ▀██   versão   v1.2.3
  ██   ██      ██   motor    Go
  ██   ██      ██   modo     nova auditoria
  ▀█▄  ██████ ▄█▀
@@ -52,3 +52,21 @@ lauren report --project "$lab/app" --state "$lab/state" --audit entrega-42
 ```
 
 O `cmp` termina sem saída quando os relatórios são idênticos. Para simular outra entrega, crie um arquivo `SECURITY.md` com conteúdo fictício na raiz de `app` e execute o primeiro comando com outro ID. O controle `code.disclosure` passa a registrar a presença do documento. A versão anterior permanece consultável com `report`.
+
+## Windows PowerShell
+
+Use o [ZIP para Windows](../docs/go.md#windows-x64). Abra o PowerShell na pasta que contém `lauren.exe`. Este exemplo cria os mesmos três arquivos de teste e mantém o histórico fora do projeto. O primeiro comando de auditoria mostra o escudo no terminal interativo. O segundo recupera o relatório em JSON.
+
+```powershell
+$lauren = (Resolve-Path .\lauren.exe).Path
+$lab = Join-Path $env:TEMP ("lauren-" + [guid]::NewGuid())
+$app = New-Item -ItemType Directory -Path "$lab\app" -Force
+Set-Content "$app\go.mod" 'module example.invalid/demo' -Encoding ascii
+Set-Content "$app\demo.go" 'package demo' -Encoding ascii
+Set-Content "$app\demo_test.go" 'package demo' -Encoding ascii
+& $lauren audit $app.FullName --state "$lab\state" --audit entrega-42
+& $lauren audit $app.FullName --state "$lab\state" --audit entrega-42 --resume --format json |
+    ConvertFrom-Json | Select-Object processed,total,counts
+```
+
+Espere 10 itens processados, com 4 aprovados e 6 para revisão. O desenho fica fora do JSON.

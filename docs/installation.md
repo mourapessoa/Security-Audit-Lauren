@@ -4,7 +4,7 @@
 
 ## Go-only path
 
-For environments that disallow Python and Node.js, use the [Go distribution](go.md). The standalone package includes a dedicated `SKILL.md`, and the `lauren` executable. Put the extracted directory on your `PATH` and try `lauren demo`. For an authorized local tree use `lauren audit .`. Installing the Skills via npm below only installs the Skill files.
+For environments that disallow Python and Node.js, use the [Go distribution](go.md). The standalone package includes a dedicated `SKILL.md` and a native executable for [Windows x64](go.md#windows-x64) (`lauren.exe`) or Linux x86-64 (`lauren`). Put the extracted directory on your `PATH` and try `lauren demo`. For an authorized local tree use `lauren audit .`. Installing the Skills via npm below only installs the Skill files.
 
 ## Choose the scope
 
@@ -16,16 +16,16 @@ Use Git, Node.js 22.20 or newer and npm with `npx`. List available skills, then 
 
 ```sh
 npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren --list
-npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.2.2 --skill security-audit --agent codex --project --copy
+npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.2.3 --skill security-audit --agent codex --project --copy
 ```
 
 To install both in the current project, run the following command instead of the single-skill installation.
 
 ```sh
-npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.2.2 --skill security-audit --skill secure-code --agent codex --project --copy
+npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.2.3 --skill security-audit --skill secure-code --agent codex --project --copy
 ```
 
-The installation commands select the published `v1.2.2` tag. For a different revision, replace `v1.2.2` with a reviewed full commit SHA or another published tag. Pinning the CLI alone does not pin the source. Refer to the [skills CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) for other agents and the [telemetry documentation](https://github.com/vercel-labs/skills/blob/main/docs/troubleshooting.md#telemetry) before using the CLI.
+The installation commands select the published `v1.2.3` tag. For a different revision, replace `v1.2.3` with a reviewed full commit SHA or another published tag. Pinning the CLI alone does not pin the source. Refer to the [skills CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) for other agents and the [telemetry documentation](https://github.com/vercel-labs/skills/blob/main/docs/troubleshooting.md#telemetry) before using the CLI.
 
 ## Without Node.js
 

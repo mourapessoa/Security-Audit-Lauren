@@ -59,3 +59,67 @@ jobs:
           docker run --rm --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=32m,uid=65534,gid=65534,mode=0700 --cap-drop ALL --user 65534:65534 lauren-lab demo
           docker run --rm --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=32m,uid=65534,gid=65534,mode=0700 --cap-drop ALL --user 65534:65534 lauren-lab audit /fixture --state /tmp/state --format json > report.json
           python3 -c 'import json; r=json.load(open("report.json")); assert r["processed"]==r["total"]==7 and r["counts"]["PASSED"]==2 and r["counts"]["NEEDS_REVIEW"]==5'
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    env:
+      GOWORK: 'off'
+      GOTOOLCHAIN: local
+      GOPROXY: 'off'
+      CGO_ENABLED: '0'
+      GOTELEMETRY: 'off'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify and unpack the pinned Windows Go toolchain
+        shell: pwsh
+        run: |
+          Set-Location $env:RUNNER_TEMP
+          curl.exe -fLsS --retry 2 --max-time 120 -o go-sdk.zip https://go.dev/dl/go1.26.12.windows-amd64.zip
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash go-sdk.zip).Hash -ne '9c7ccefaccc9865cc5493fb02f6eddc053d45acbc6e86f30ab6c400613d7fcf4') {
+            throw 'Go SDK verification failed'
+          }
+          tar.exe -xf go-sdk.zip
+          if ($LASTEXITCODE) { throw 'Go SDK extraction failed' }
+          "$env:RUNNER_TEMP\go\bin" >> $env:GITHUB_PATH
+          "GOROOT=$env:RUNNER_TEMP\go" >> $env:GITHUB_ENV
+      - name: Test the Windows source and downloadable executable
+        shell: pwsh
+        run: |
+          $version = (Get-Content -Raw plugin/plugin.json | ConvertFrom-Json).version
+          $lab = Join-Path $env:RUNNER_TEMP 'Lauren Windows'
+          foreach ($package in 'source','windows-amd64') {
+            $zip = "dist/lauren-go-$version-$package.zip"
+            if ((Get-FileHash $zip).Hash -ne (Get-Content "$zip.sha256").Split(' ')[0]) { throw "Checksum mismatch for $package" }
+            Expand-Archive -LiteralPath $zip -DestinationPath "$lab\$package"
+          }
+          Set-Location "$lab\source"
+          go vet ./...
+          if ($LASTEXITCODE) { throw 'Go vet failed' }
+          go test -count=1 -cover ./... | Tee-Object -Variable results
+          if ($LASTEXITCODE) {
+            $summary = ($results | Select-Object -First 8) -join ' '
+            Write-Output "::error::$summary"
+            throw 'Windows tests failed'
+          }
+          $exe = "$lab\windows-amd64\lauren.exe"
+          if ((& $exe version | ConvertFrom-Json).version -ne $version) { throw 'Wrong version' }
+          $demo = & $exe demo | ConvertFrom-Json
+          if ($LASTEXITCODE -or $demo.state -ne 'closed' -or $demo.remediation.psobject.Properties.Value -notcontains 'VERIFIED') {
+            throw 'Demo failed'
+          }
+          $fixture = New-Item -ItemType Directory -Path "$lab\Aplicação local"
+          Set-Location $fixture.FullName
+          Set-Content -Encoding utf8NoBOM main.go 'package fixture'
+          $argsAudit = @('audit', '.', '--state', "$lab\private", '--audit', 'windows', '--format', 'json')
+          $before = & $exe @argsAudit
+          if ($LASTEXITCODE) { throw 'Audit failed' }
+          $report = $before | ConvertFrom-Json
+          if ($report.processed -ne 7 -or $report.counts.PASSED -ne 2 -or $report.counts.NEEDS_REVIEW -ne 5) {
+            throw 'Unexpected audit result'
+          }
+          $after = & $exe @argsAudit --resume
+          if ($LASTEXITCODE -or ($before -join '') -cne ($after -join '')) { throw 'Resume changed report' }
+          if ((Get-ChildItem -Force | Measure-Object).Count -ne 1) { throw 'Project modified' }

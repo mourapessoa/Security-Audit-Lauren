@@ -175,7 +175,8 @@ func (p progress) display(w io.Writer, interactive bool) {
 }
 
 func (r *localRun) run(ctx context.Context, transport http.RoundTripper, live io.Writer) object {
-	interactive := isTerminal(live)
+	interactive, restore := prepareConsole(live, isTerminal(live))
+	defer restore()
 	r.banner(live, interactive)
 	fmt.Fprintf(live, "Lauren · %s · Inventário local\n", r.ID)
 	if r.Provider != "off" {

@@ -4,7 +4,7 @@
 
 A Lauren reúne duas **Agent Skills para o Codex** e uma CLI em Go. Use [`secure-code`](.agents/skills/secure-code/SKILL.md) para prevenir falhas ao programar. Na auditoria de segurança, [`security-audit`](.agents/skills/security-audit/SKILL.md) organiza o checklist, correlaciona falhas entre componentes e registra as evidências do reteste.
 
-[English](README.en.md) · [Instalação rápida](#instalação-rápida) · [Cobertura](#o-que-a-lauren-verifica) · [Arquitetura](#como-funciona-o-security-intelligence-engine) · [Resultados](RESULTADOS.md) · [Limites](CHECKLIST.md) · [Downloads](#distribuição)
+[English](README.en.md) · [Instalação rápida](#instalação-rápida) · [Cobertura](#o-que-a-lauren-verifica) · [Arquitetura](#como-funciona-o-security-intelligence-engine) · [Resultados](RESULTADOS.md) · [Limites](CHECKLIST.md) · [Baixar CLI](#cli-go-para-windows-e-linux) · [Plugin](#distribuição)
 
 ```text
        ▄█▄         LAUREN  //  APPSEC LAB
@@ -48,11 +48,11 @@ python3 -B examples/run.py authorization-matrix
 
 ### Skills para o Codex
 
-Use Git, Node.js 22.20+ e npm. Na pasta em que deseja instalar as Skills, confira a origem e os arquivos que serão copiados. O primeiro comando lista as opções e o segundo instala as duas Skills da [versão v1.2.2](https://github.com/mourapessoa/Security-Audit-Lauren/tree/v1.2.2).
+Use Git, Node.js 22.20+ e npm. Na pasta em que deseja instalar as Skills, confira a origem e os arquivos que serão copiados. O primeiro comando lista as opções e o segundo instala as duas Skills da [versão v1.2.3](https://github.com/mourapessoa/Security-Audit-Lauren/tree/v1.2.3).
 
 ```sh
 npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren --list
-npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.2.2 \
+npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.2.3 \
   --skill security-audit --skill secure-code \
   --agent codex --project --copy
 ```
@@ -77,9 +77,16 @@ Aguarde minha aprovação antes de corrigir.
 
 Se o plano de infraestrutura omitir a política efetiva do bucket, o revisor registra `NEEDS_REVIEW` e indica qual evidência falta. Uma exportação sanitizada da política pode esclarecer quem tem acesso. A ausência do arquivo, por si só, não comprova exposição pública.
 
-### CLI Go para Linux x86-64
+### CLI Go para Windows e Linux
 
-Baixe o [executável e a Skill](dist/lauren-go-1.2.2-linux-amd64.zip), confira o [SHA-256](dist/lauren-go-1.2.2-linux-amd64.zip.sha256) e extraia fora do projeto. Inclua a pasta no `PATH` ou use o caminho absoluto. O binário funciona sem Python, Node.js ou compilador. A instalação via `npx skills` e a distribuição da CLI são independentes. Há também [fontes para compilar offline](dist/lauren-go-1.2.2-source.zip).
+| Sistema | Baixar a versão 1.2.3 | Verificação |
+| --- | --- | --- |
+| Windows x64 | [**Baixar para Windows**](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-windows-amd64.zip) · `lauren.exe` | [SHA-256](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-windows-amd64.zip.sha256) |
+| Linux x86-64 | [**Baixar para Linux**](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-linux-amd64.zip) · `lauren` | [SHA-256](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-linux-amd64.zip.sha256) |
+
+Confira o SHA-256 e extraia o ZIP fora do projeto. Cada pacote inclui a Skill e o executável nativo, que funciona sem Python, Node.js ou compilador. A instalação via `npx skills` é separada. Também há [fontes para compilar offline](dist/lauren-go-1.2.3-source.zip).
+
+**Windows** — Abra o PowerShell na pasta extraída. Use `.\lauren.exe version` e `.\lauren.exe demo`. Para executar `lauren audit .` na raiz do projeto, inclua a pasta do executável no `PATH` ou siga o [guia para Windows](docs/go.md#windows-x64).
 
 Experimente primeiro com dados fictícios.
 
@@ -350,7 +357,7 @@ dist/                         Distribuições versionadas e checksums
 
 ### Distribuição
 
-[Plugin 1.2.2 em ZIP](dist/lauren-security-intelligence-1.2.2.zip) · [SHA-256](dist/lauren-security-intelligence-1.2.2.zip.sha256) · [Histórico de versões](CHANGELOG.md)
+[Plugin 1.2.3 em ZIP](dist/lauren-security-intelligence-1.2.3.zip) · [SHA-256](dist/lauren-security-intelligence-1.2.3.zip.sha256) · [Histórico de versões](CHANGELOG.md)
 
 [Catálogo no Skills.sh](https://skills.sh/mourapessoa/security-audit-lauren) · [secure-code](https://skills.sh/mourapessoa/security-audit-lauren/secure-code) · [security-audit](https://skills.sh/mourapessoa/security-audit-lauren/security-audit)
 

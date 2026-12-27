@@ -1,4 +1,4 @@
-"""Maintainer packaging only. Neither Go artifact requires Python on the receiving host."""
+"""Maintainer packaging only. No Go artifact requires Python on the receiving host."""
 import argparse
 from hashlib import sha256
 from io import BytesIO
@@ -20,15 +20,18 @@ ENV = {**os.environ, "GOWORK": "off", "GOTOOLCHAIN": "local", "GOPROXY": "off",
 VERSION = read_manifest()["version"]
 
 
-def go(*args, cwd=ROOT):
-    return subprocess.check_output(["go", *args], cwd=cwd, env=ENV, timeout=180)
+def go(*args, cwd=ROOT, target="linux"):
+    return subprocess.check_output(["go", *args], cwd=cwd, env={**ENV, "GOOS": target}, timeout=180)
 
 
 def sources():
-    package = json.loads(go("list", "-json", "."))
-    files = ["go.mod", *package["GoFiles"], *package["TestGoFiles"], *package["EmbedFiles"]]
-    cli = json.loads(go("list", "-json", "./cmd/lauren"))
-    files.extend("cmd/lauren/" + name for name in cli["GoFiles"] + cli["TestGoFiles"])
+    files = {"go.mod"}
+    # Include platform-specific files and tests for both offline builds.
+    for target in ("linux", "windows"):
+        for package in (".", "./cmd/lauren"):
+            spec = json.loads(go("list", "-json", package, target=target))
+            for key in ("GoFiles", "TestGoFiles", "EmbedFiles"):
+                files.update((Path(package) / name).as_posix() for name in spec.get(key, []))
     require(all(f.endswith((".go", ".mod", ".json", ".md")) for f in files), "Unexpected Go source")
     return {name: (ROOT / name).read_bytes() for name in files}
 
@@ -40,7 +43,7 @@ def archive(name, items, check):
         for filename, data in sorted(items.items()):
             meta = ZipInfo(filename)
             meta.create_system = 3
-            meta.external_attr = (stat.S_IFREG | (0o755 if filename == "lauren" else 0o644)) << 16
+            meta.external_attr = (stat.S_IFREG | (0o755 if filename in ("lauren", "lauren.exe") else 0o644)) << 16
             out.writestr(meta, data)
     data = buffer.getvalue()
     checksum = path.with_suffix(".zip.sha256")
@@ -102,11 +105,15 @@ def main(check):
             z.extractall(src)
         binary = folder / "lauren"
         go("test", "-count=1", "./...", cwd=src)
-        go("build", "-buildvcs=false", "-trimpath", "-ldflags=-s -w -buildid=", "-o", binary, "./cmd/lauren", cwd=src)
+        flags = ["build", "-buildvcs=false", "-trimpath", "-ldflags=-s -w -buildid=", "-o"]
+        go(*flags, binary, "./cmd/lauren", cwd=src)
         require(json.loads(subprocess.check_output([binary, "version"]))["version"] == VERSION, "Inconsistent version")
         skill = subprocess.check_output([binary, "skill"])
         require(skill == (SKILL / "references/go-only.md").read_bytes(), "Go guide mismatch")
         archive("linux-amd64", {"lauren": binary.read_bytes(), "security-audit/SKILL.md": skill}, check)
+        windows = folder / "lauren.exe"
+        go(*flags, windows, "./cmd/lauren", cwd=src, target="windows")
+        archive("windows-amd64", {"lauren.exe": windows.read_bytes(), "security-audit/SKILL.md": skill}, check)
         parity(binary, folder)
         outcome = json.loads(subprocess.check_output([binary, "demo"], env={"PATH": "", "TMPDIR": tmp}, timeout=10))
         require(outcome["state"] == "closed" and list(outcome["remediation"].values()) == ["VERIFIED"], "Native demo")

@@ -11,7 +11,6 @@ import (
 	"regexp"
 	"slices"
 	"strings"
-	"syscall"
 )
 
 type authorization struct {
@@ -182,9 +181,9 @@ func inspect(dir string, s setup) []metadata {
 				part = path.Join(part, seg)
 				st, err := root.Lstat(part)
 				check(err)
-				require(st.Mode()&os.ModeSymlink == 0, "Link simbólico recusado.")
+				require(unlinked(st), "Link simbólico recusado.")
 			}
-			f, e := root.OpenFile(name, os.O_RDONLY|syscall.O_NONBLOCK|syscall.O_NOFOLLOW, 0)
+			f, e := root.OpenFile(name, readFlags, 0)
 			check(e)
 			b := readFile(f, budget)
 			budget -= int64(len(b))
@@ -242,7 +241,7 @@ func readFile(f *os.File, budget int64) []byte {
 	st, e := f.Stat()
 	check(e)
 	limit := min(budget, int64(2<<20))
-	require(st.Mode().IsRegular() && st.Sys().(*syscall.Stat_t).Nlink == 1 && st.Size() <= limit, "Arquivo irregular ou fora do limite.")
+	require(singleFile(f, st) && st.Size() <= limit, "Arquivo irregular ou fora do limite.")
 	b, e := io.ReadAll(io.LimitReader(f, limit+1))
 	check(e)
 	require(int64(len(b)) == st.Size(), "O arquivo mudou durante a leitura.")

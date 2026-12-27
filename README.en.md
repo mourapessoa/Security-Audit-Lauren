@@ -44,11 +44,11 @@ Consider an order export. A button, an API authorization rule and an object stor
 
 ## Install for Codex
 
-Use Git, Node.js 22.20+ and npm. Run from the project where you want to install both skills from [v1.2.2](https://github.com/mourapessoa/Security-Audit-Lauren/tree/v1.2.2). Inspect the source and review the proposed installation scope before confirming.
+Use Git, Node.js 22.20+ and npm. Run from the project where you want to install both skills from [v1.2.3](https://github.com/mourapessoa/Security-Audit-Lauren/tree/v1.2.3). Inspect the source and review the proposed installation scope before confirming.
 
 ```sh
 npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren --list
-npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.2.2 \
+npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.2.3 \
   --skill security-audit --skill secure-code \
   --agent codex --project --copy
 ```
@@ -66,9 +66,16 @@ Name the approved files, the environment and the question to answer. Keep creden
 
 ## Go-only environments
 
-[Linux x86-64 binary and Skill](dist/lauren-go-1.2.2-linux-amd64.zip) · [SHA-256](dist/lauren-go-1.2.2-linux-amd64.zip.sha256) · [Offline Go source](dist/lauren-go-1.2.2-source.zip) · [Go guide](docs/go.md)
+| System | Download v1.2.3 | Checksum |
+| --- | --- | --- |
+| Windows x64 | [Download for Windows](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-windows-amd64.zip) · `lauren.exe` | [SHA-256](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-windows-amd64.zip.sha256) |
+| Linux x86-64 | [Download for Linux](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-linux-amd64.zip) · `lauren` | [SHA-256](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-linux-amd64.zip.sha256) |
 
-Extract outside the customer repository. Run `./lauren demo`, then read `./lauren skill`. The executable works without Python, Node.js, a Go toolchain or an external service. For a source build, use Go 1.25+ and `CGO_ENABLED=0 go build -o lauren ./cmd/lauren` from the separate source archive. The portable supervisor uses the shared catalog, routes reviews, records evidence and tracks retests in a private JSON file. Choose one runtime per audit. Advanced simulations, external tool adapters and scenario analysis remain in the Python edition.
+[Offline Go source](dist/lauren-go-1.2.3-source.zip) · [Go guide](docs/go.md)
+
+In PowerShell, run `.\lauren.exe version` and `.\lauren.exe demo` from the extracted folder. For audits, put that folder on your `PATH` or run the executable by its full path. Allow Lauren to create a private state folder on local NTFS storage outside your project.
+
+Extract outside the customer repository. On Linux, run `./lauren demo`, then read `./lauren skill`. The executable works without Python, Node.js, a Go toolchain or an external service. For a source build, use Go 1.25+ and `CGO_ENABLED=0 go build -o lauren ./cmd/lauren` from the separate source archive. The portable supervisor uses the shared catalog, routes reviews, records evidence and tracks retests in a private JSON file. Choose one runtime per audit. Advanced simulations, external tool adapters and scenario analysis remain in the Python edition.
 
 ### One-command local assessment
 
@@ -122,6 +129,6 @@ See the [architecture diagram](README.md#como-funciona-o-security-intelligence-e
 
 ## Distribution
 
-[Download the portable plugin](dist/lauren-security-intelligence-1.2.2.zip) · [SHA-256](dist/lauren-security-intelligence-1.2.2.zip.sha256) · [Changelog](CHANGELOG.md)
+[Download the portable plugin](dist/lauren-security-intelligence-1.2.3.zip) · [SHA-256](dist/lauren-security-intelligence-1.2.3.zip.sha256) · [Changelog](CHANGELOG.md)
 
 [Skills.sh catalog](https://skills.sh/mourapessoa/security-audit-lauren) · [secure-code](https://skills.sh/mourapessoa/security-audit-lauren/secure-code) · [security-audit](https://skills.sh/mourapessoa/security-audit-lauren/security-audit) · [Distribution guide](docs/distribution.md)

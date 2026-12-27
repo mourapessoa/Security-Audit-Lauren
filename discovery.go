@@ -13,7 +13,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"syscall"
 )
 
 // This summary is the only discovery material persisted. No source text,
@@ -156,13 +155,13 @@ func readLocal(root *os.Root, name string, info fs.FileInfo, remaining int64) ([
 	if info.Size() > min(remaining, 2<<20) {
 		return nil, false
 	}
-	f, err := root.OpenFile(name, os.O_RDONLY|syscall.O_NONBLOCK|syscall.O_NOFOLLOW, 0)
+	f, err := root.OpenFile(name, readFlags, 0)
 	if err != nil {
 		return nil, false
 	}
 	defer f.Close()
 	st, err := f.Stat()
-	if err != nil || !os.SameFile(st, info) || !st.Mode().IsRegular() || st.Sys().(*syscall.Stat_t).Nlink != 1 {
+	if err != nil || !os.SameFile(st, info) || !singleFile(f, st) {
 		return nil, false
 	}
 	b, err := io.ReadAll(io.LimitReader(f, info.Size()+1))
@@ -268,7 +267,7 @@ func survey(root *os.Root, limit int, walk func(fs.FS, string, fs.WalkDirFunc) e
 			d.Unreadable++
 			return nil
 		}
-		if !info.Mode().IsRegular() || info.Sys().(*syscall.Stat_t).Nlink != 1 {
+		if !inventoryFile(root, file, info) {
 			d.Excluded++
 			return nil
 		}

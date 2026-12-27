@@ -12,7 +12,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
-	"syscall"
 	"time"
 	"unicode"
 )
@@ -109,25 +108,6 @@ type envelope struct {
 const stateVersion = "1.1.0"
 const maxStore = 64 << 20
 
-func canonical(dir string) string {
-	p, e := filepath.Abs(dir)
-	check(e)
-	real, e := filepath.EvalSymlinks(p)
-	check(e)
-	require(p == real, "Caminho com link simbólico.")
-	info, e := os.Stat(p)
-	check(e)
-	require(info.IsDir(), "Diretório inválido.")
-	return p
-}
-
-func own(info os.FileInfo, mode os.FileMode) {
-	stat, ok := info.Sys().(*syscall.Stat_t)
-	require(ok && int(stat.Uid) == os.Geteuid() && info.Mode().Perm() == mode &&
-		((mode == 0700 && info.IsDir()) || (mode == 0600 && info.Mode().IsRegular() && stat.Nlink == 1)),
-		"Use um diretório privado 0700 e arquivos regulares 0600.")
-}
-
 // Only explicit validation failures are safe to report to the operator.
 func recoverRefusal(result *any, err *error) {
 	if v := recover(); v != nil {
@@ -156,28 +136,22 @@ func withState(op, project, state, id string, raw []byte, execute func(*audit, s
 		decode[setup](raw).authorize()
 	}
 	project = canonical(project)
-	state, e := filepath.Abs(state)
-	check(e)
-	require(state != project && !strings.HasPrefix(state, project+string(filepath.Separator)) && project != "/", "Guarde o estado fora do projeto.")
-	canonical(filepath.Dir(state))
+	state = statePath(project, state)
 	if op == "init" {
-		if e := os.Mkdir(state, 0700); e != nil && !os.IsExist(e) {
+		if e := makeState(state); e != nil && !os.IsExist(e) {
 			check(e)
 		}
 	}
-	canonical(state)
+	state = canonical(state)
 	dir, e := os.Open(state)
 	check(e)
 	defer dir.Close()
-	st, e := dir.Stat()
-	check(e)
-	own(st, 0700)
-	// Serialize on the directory inode. Atomic replacement changes the file inode.
-	require(syscall.Flock(int(dir.Fd()), syscall.LOCK_EX|syscall.LOCK_NB) == nil, "Estado ocupado. Retome após o outro supervisor.")
+	unlock := lockState(dir)
+	defer unlock()
 	entries, e := dir.ReadDir(-1)
 	check(e)
 	for _, entry := range entries {
-		require(!strings.HasSuffix(entry.Name(), ".sqlite3"), "Use um diretório separado do estado SQLite.")
+		require(!strings.HasSuffix(strings.ToLower(entry.Name()), ".sqlite3"), "Use um diretório separado do estado SQLite.")
 	}
 	key := hash([]byte(project + "\x00" + id))
 	file := filepath.Join(state, key+".lauren.json")
@@ -187,10 +161,8 @@ func withState(op, project, state, id string, raw []byte, execute func(*audit, s
 		require(os.IsNotExist(e), "Auditoria já existe ou está indisponível.")
 	} else {
 		check(e)
-		own(info, 0600)
 		require(info.Size() <= maxStore, "Estado fora do limite.")
-		body, e := os.ReadFile(file)
-		check(e)
+		body := readState(file, info)
 		env := decode[envelope](body)
 		require(hash(env.Data) == env.Digest, "Integridade do estado inválida.")
 		a = decode[*audit](env.Data)
@@ -204,7 +176,7 @@ func withState(op, project, state, id string, raw []byte, execute func(*audit, s
 	body := encode(a)
 	b := encode(envelope{hash(body), body})
 	require(len(b) <= maxStore, "Limite de armazenamento atingido.")
-	tmp, e := os.CreateTemp(state, ".pending-")
+	tmp, e := pendingFile(state)
 	check(e)
 	defer os.Remove(tmp.Name())
 	defer tmp.Close()
@@ -212,7 +184,6 @@ func withState(op, project, state, id string, raw []byte, execute func(*audit, s
 	check(e)
 	check(tmp.Sync())
 	check(tmp.Close())
-	check(os.Rename(tmp.Name(), file))
-	check(dir.Sync())
+	publishState(dir, tmp.Name(), file)
 	return result, nil
 }

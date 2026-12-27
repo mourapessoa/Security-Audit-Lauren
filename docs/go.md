@@ -6,10 +6,35 @@ A revisão usa um supervisor local e o agente que já atende ao desenvolvedor. V
 
 | Ambiente | Entrega | Verificação |
 | --- | --- | --- |
-| Linux x86-64 sem toolchain | [Executável e SKILL.md](../dist/lauren-go-1.2.2-linux-amd64.zip) | [SHA-256](../dist/lauren-go-1.2.2-linux-amd64.zip.sha256) |
-| Compilação controlada, Go 1.25+ em Linux | [Fontes Go, testes e catálogos](../dist/lauren-go-1.2.2-source.zip) | [SHA-256](../dist/lauren-go-1.2.2-source.zip.sha256) |
+| Windows x64 | [lauren.exe e SKILL.md](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-windows-amd64.zip) | [SHA-256](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-windows-amd64.zip.sha256) |
+| Linux x86-64 sem toolchain | [Executável e SKILL.md](../dist/lauren-go-1.2.3-linux-amd64.zip) | [SHA-256](../dist/lauren-go-1.2.3-linux-amd64.zip.sha256) |
+| Compilação controlada, Go 1.25+ em Linux | [Fontes Go, testes e catálogos](../dist/lauren-go-1.2.3-source.zip) | [SHA-256](../dist/lauren-go-1.2.3-source.zip.sha256) |
 
-Baixe a versão e o checksum em uma estação autorizada. Compare com uma cópia de confiança, verifique a integridade e extraia para uma pasta privada. Para a versão pronta, o executável é `lauren` e a entrada é `security-audit/SKILL.md`. A extração pode exigir restaurar a permissão de execução. Guarde a pasta da Skill no diretório de Skills do usuário fora do repositório, como `$HOME/.agents/skills/security-audit/`, se o host permitir. Evite duas cópias ativas de mesmo nome. Configure o caminho aprovado do binário para o agente.
+Baixe a versão e o checksum em uma estação autorizada. Compare com uma cópia de confiança, verifique a integridade e extraia para uma pasta privada. A entrada da Skill é `security-audit/SKILL.md`. No Linux, a extração pode exigir restaurar a permissão de execução do arquivo `lauren`. Guarde a pasta da Skill no diretório de Skills do usuário fora do repositório, como `$HOME/.agents/skills/security-audit/`, se o host permitir. Evite duas cópias ativas de mesmo nome. Configure o caminho aprovado do binário para o agente.
+
+### Windows x64
+
+Baixe o [ZIP para Windows](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-windows-amd64.zip) e o [arquivo SHA-256](https://raw.githubusercontent.com/mourapessoa/Security-Audit-Lauren/v1.2.3/dist/lauren-go-1.2.3-windows-amd64.zip.sha256) na mesma pasta. Abra o PowerShell nessa pasta. O exemplo verifica o ZIP antes de extrair e usa um diretório novo no perfil local.
+
+```powershell
+$zip = "lauren-go-1.2.3-windows-amd64.zip"
+$esperado = ((Get-Content -LiteralPath "$zip.sha256" -ErrorAction Stop) -split '\s+')[0]
+if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256 -ErrorAction Stop).Hash -ne $esperado) {
+    throw "O SHA-256 do ZIP diverge do valor publicado."
+}
+$pasta = Join-Path $env:LOCALAPPDATA "Lauren\1.2.3"
+if (Test-Path -LiteralPath $pasta) { throw "Escolha uma pasta nova." }
+Expand-Archive -LiteralPath $zip -DestinationPath $pasta -ErrorAction Stop
+$lauren = Join-Path $pasta "lauren.exe"
+& $lauren version
+& $lauren demo
+```
+
+Na mesma sessão, entre na raiz do projeto autorizado e rode `& $lauren audit .`. Para usar o comando curto nesta sessão, execute `$env:Path = "$pasta;$env:Path"` e depois `lauren audit .`. Veja o [exemplo com arquivos fictícios](../examples/audit-cli.md#windows-powershell).
+
+O histórico padrão fica em `%USERPROFILE%\.lauren`. Use uma unidade fixa local com NTFS. Deixe o executável criar a pasta e configurar as permissões da sua conta. Se uma pasta anterior for recusada, indique uma pasta **nova** com `--state` fora do projeto. O executável recusa caminhos de rede e junções na raiz. O pacote x64 é distribuído sem assinatura Authenticode. Respeite as regras de execução da sua organização.
+
+### Compilação em Linux
 
 Para compilar offline, use a raiz do **pacote de fontes** em uma área separada. A pasta oculta `.agents` contém os catálogos incorporados. Não adicione o módulo ao `go.mod` do cliente.
 
@@ -46,7 +71,7 @@ lauren audit . --audit entrega-42 --resume
 lauren report --project . --state "$HOME/.lauren" --audit entrega-42
 ```
 
-O ID automático aparece na linha `Inventário local` do painel. A opção `--state DIR` substitui `~/.lauren`. Escolha uma pasta privada local 0700 fora do projeto, com diretório pai existente. Grave também qualquer redirecionamento do relatório fora da árvore analisada. Cada resultado, com evidências e eventos, é gravado atomicamente. Após interrupção use a mesma versão, raiz, ID e diretório de estado. A retomada confere o inventário, reutiliza a ordem original e pula os itens já gravados. Uma mudança detectada exige novo ID. Se um operador pausou o estado, use o protocolo de retomada autorizado antes de continuar. `report` pode recuperar o registro anterior mesmo após mudanças nos arquivos.
+O ID automático aparece na linha `Inventário local` do painel. A opção `--state DIR` substitui `~/.lauren`. Escolha uma pasta privada local fora do projeto, com diretório pai existente. Use modo 0700 no Linux ou a pasta privada criada pela Lauren no Windows. Grave também qualquer redirecionamento do relatório fora da árvore analisada. Cada resultado, com evidências e eventos, é gravado atomicamente. Após interrupção use a mesma versão, raiz, ID e diretório de estado. A retomada confere o inventário, reutiliza a ordem original e pula os itens já gravados. Uma mudança detectada exige novo ID. Se um operador pausou o estado, use o protocolo de retomada autorizado antes de continuar. `report` pode recuperar o registro anterior mesmo após mudanças nos arquivos.
 
 - Até 25.000 entradas visitadas, incluindo a raiz, com 2 MiB por arquivo lido e 32 MiB totais de conteúdo. Falhas de leitura e o limite de entradas aparecem no relatório e suspendem aprovações automáticas.
 - Lê conteúdo apenas de fontes `.go` para cabeçalhos e de `go.mod`, `package.json`, `composer.json`, `Cargo.toml`, `pyproject.toml`, `requirements.txt`, `pom.xml`, `build.gradle` e `build.gradle.kts` para sinais e verificações de formato quando suportadas. A impressão do inventário considera nome, tamanho e data dos arquivos incluídos, mais o hash dos conteúdos lidos. Um arquivo analisado só por metadados pode mudar sem alterar esses indicadores.
@@ -78,4 +103,4 @@ Para conduzir um caso pela CLI, consulte o [protocolo com exemplos JSON](../.age
 - O Go implementa o fluxo supervisionado e sequencial, gráficos de relacionamentos declarados e histórico, revisão por etapas, decisões de tratamento e relatórios JSON. O Worker recebe um pacote para revisão manual ou assistida. O executável não aplica mudanças nem interage com alvos.
 - O modo Python mantém as simulações distribuídas, as hipóteses e cenários avançados, os adaptadores externos opcionais e os relatórios Markdown. Os estados SQLite e JSON não são intercambiáveis. Não há migração automática.
 - O estado Go é uma revisão atômica de até 64 MiB com eventos, evidências, hash e bloqueio exclusivo por diretório. Use um diretório local privado distinto por supervisor. O hash detecta corrupção acidental. Quem controla o arquivo também pode recalculá-lo. Proteja o armazenamento e envie apenas resumos minimizados. São aceitos até 128 ativos e 2.000 itens iniciais, sujeitos aos limites de armazenamento e execução. Esses limites não representam capacidade medida.
-- O laboratório e a distribuição pronta foram validados em Linux x86-64. Não há validação de macOS, Windows, outras arquiteturas ou implantação em clientes. A ferramenta não identifica uma vulnerabilidade automaticamente pela presença de um arquivo.
+- A distribuição da CLI oferece Linux x86-64 e Windows x64. O fluxo de validação usa apenas projetos sintéticos. Não há pacote nativo para macOS ou ARM64. A ferramenta não identifica uma vulnerabilidade automaticamente pela presença de um arquivo.

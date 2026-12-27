@@ -29,7 +29,9 @@ func fixtureFiles(t *testing.T, dir string, files map[string]string) {
 
 func TestOneCommand(t *testing.T) {
 	l := fresh(t)
-	t.Setenv("HOME", t.TempDir())
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
 	t.Setenv("PATH", "")
 	fixtureFiles(t, l.project, map[string]string{
 		"server/go.mod": "module example.invalid/sample\nrequire github.com/gin-gonic/gin v1.0.0\n",

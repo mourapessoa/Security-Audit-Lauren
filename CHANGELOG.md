@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.3
+
+- Add a Windows x64 ZIP with `lauren.exe`, the Go Skill and a separate SHA-256 checksum. Keep Linux x86-64 available and include both platforms in the offline source archive.
+- Use Windows access controls for private checkpoints, exclusive locking for concurrent use and a console mode that supports the Lauren shield.
+- Add native Windows checks for the packaged CLI, synthetic assessments, resume, file boundaries and private state.
+
 ## 1.2.2
 
 - Embed the Lauren shield in the Go executable. Interactive text audits show the CLI version and distinguish a new audit from a resumed one.
