@@ -4,6 +4,10 @@
 
 ## GitHub and the skills CLI
 
+[Skills.sh repository page](https://skills.sh/mourapessoa/security-audit-lauren) · [secure-code](https://skills.sh/mourapessoa/security-audit-lauren/secure-code) · [security-audit](https://skills.sh/mourapessoa/security-audit-lauren/security-audit)
+
+The [catalog configuration](../skills.sh.json) groups the two skills by use case. The [Skills.sh configuration guide](https://skills.sh/docs/customize) describes how the directory reads this file from the default branch. Verify the repository page and the two detail pages separately from keyword search.
+
 Both skills live in the public repository under `.agents/skills/`. Keep those directories canonical. A user who knows the source can install directly. A user searching by keyword depends on the directory index and the capabilities of their agent.
 
 ```sh

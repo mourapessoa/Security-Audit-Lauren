@@ -10,7 +10,9 @@ Imagine uma nova rota de exportação de pedidos. O acesso depende do cliente au
 
 [Plugin 1.0.0 em ZIP](dist/lauren-security-intelligence-1.0.0.zip) · [SHA-256](dist/lauren-security-intelligence-1.0.0.zip.sha256) · [Histórico de versões](CHANGELOG.md)
 
-O ZIP reúne as duas Skills para distribuição. A presença nos diretórios públicos depende de indexação ou aprovação externa. Para instalar diretamente pelo GitHub, siga a [instalação rápida](#instalação-rápida).
+[Catálogo no Skills.sh](https://skills.sh/mourapessoa/security-audit-lauren) · [secure-code](https://skills.sh/mourapessoa/security-audit-lauren/secure-code) · [security-audit](https://skills.sh/mourapessoa/security-audit-lauren/security-audit)
+
+Para usar as duas Skills no Codex, siga a [instalação rápida](#instalação-rápida). O ZIP contém o plugin para distribuição. A submissão ao diretório da OpenAI continua pendente.
 
 ## Escolha uma skill
 
@@ -21,14 +23,14 @@ O ZIP reúne as duas Skills para distribuição. A presença nos diretórios pú
 
 ## Instalação rápida
 
-No projeto em que deseja usar as Skills, confira a origem e instale só o que precisar. Use Git, Node.js 22.20+ e npm com `npx`. O exemplo instala ambas para o Codex no projeto atual.
+No projeto em que deseja usar as Skills, confira a origem e instale só o que precisar. Use Git, Node.js 22.20+ e npm com `npx`. O exemplo copia as duas Skills da versão [v1.0.0](https://github.com/mourapessoa/Security-Audit-Lauren/tree/v1.0.0) para o projeto atual.
 
 ```sh
 npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren --list
-npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren --skill security-audit --skill secure-code --agent codex
+npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.0.0 --skill security-audit --skill secure-code --agent codex --project --copy
 ```
 
-Depois, peça `$security-audit Revise apenas as mudanças deste PR. Verifique o isolamento por cliente e indique o que não conseguiu comprovar.` Para aplicar os critérios antes de editar, use `$secure-code`. Consulte o [guia de instalação](docs/installation.md) para fixar uma versão, instalar manualmente ou usar outro agente.
+Depois, peça `$security-audit Revise apenas as mudanças deste PR. Verifique o isolamento por cliente e indique o que não conseguiu comprovar.` Para aplicar os critérios antes de editar, use `$secure-code`. Consulte o [guia de instalação](docs/installation.md) para escolher outra versão, instalar manualmente ou usar outro agente.
 
 ## Checklists executáveis
 

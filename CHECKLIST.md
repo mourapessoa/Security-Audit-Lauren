@@ -48,7 +48,9 @@ Cada conclusão vale para o artefato e a amostra indicados. O [teste de aceitaç
 - [x] Documentar [compatibilidade](docs/compatibility.md) e [quatro exemplos](docs/capabilities.md). Adicionar testes automatizados de distribuição e instalação.
 - [x] Preparar [plugin de Skills](docs/distribution.md), validar o manifesto, comparar o arquivo com as fontes e executar a demonstração empacotada.
 - [x] Disponibilizar uma consulta manual de visibilidade e métricas públicas em `tools/distribution_status.py`.
-- [ ] Confirmar indexação das duas Skills no Skills.sh. A consulta pelo autor ainda não retornou resultados na verificação inicial.
+- [x] Publicar a tag [v1.0.0](https://github.com/mourapessoa/Security-Audit-Lauren/tree/v1.0.0) e testar a instalação pela tag. Os 80 arquivos instalados correspondem à versão publicada.
+- [x] Confirmar as páginas do [projeto](https://skills.sh/mourapessoa/security-audit-lauren) e das duas Skills no Skills.sh. [secure-code](https://skills.sh/mourapessoa/security-audit-lauren/secure-code) · [security-audit](https://skills.sh/mourapessoa/security-audit-lauren/security-audit)
+- [ ] Confirmar que as duas Skills aparecem na busca por autor no Skills.sh. A consulta inicial não retornou resultados.
 - [ ] Definir a licença com o titular do projeto antes de publicar permissões de reutilização.
 - [ ] Conferir a identidade do publicador no portal da OpenAI, enviar o ZIP e acompanhar a revisão para publicação no diretório.
 - [ ] Acompanhar dados de instalações e feedback de usuários após a indexação. Não inferir adoção pelo número de testes internos.

@@ -12,6 +12,12 @@ from build_plugin import ROOT, NAMES, read_manifest, require
 
 
 def validate_metadata():
+    catalog = json.loads((ROOT / "skills.sh.json").read_text(encoding="utf-8"))
+    groups = catalog["groupings"]
+    listed = [skill for group in groups for skill in group["skills"]]
+    require(sorted(listed) == sorted(NAMES), "List each canonical skill exactly once on Skills.sh")
+    require(all(group["title"].strip() and group["skills"] for group in groups), "Empty catalog group")
+    require(not set(listed).intersection(catalog.get("hidden", [])), "Hidden canonical skill")
     for name in NAMES:
         root = ROOT / ".agents/skills" / name
         matter = (root / "SKILL.md").read_text(encoding="utf-8").split("---\n", 2)

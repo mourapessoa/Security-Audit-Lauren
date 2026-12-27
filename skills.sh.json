@@ -1,0 +1,19 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "groupings": [
+    {
+      "title": "Secure coding",
+      "description": "Before changing code, review the guardrails for authentication, APIs, database access, payments and AI tools.",
+      "skills": [
+        "secure-code"
+      ]
+    },
+    {
+      "title": "Security audit and verification",
+      "description": "Review an authorized change, connect control gaps across layers and verify fixes with a separate retest.",
+      "skills": [
+        "security-audit"
+      ]
+    }
+  ]
+}

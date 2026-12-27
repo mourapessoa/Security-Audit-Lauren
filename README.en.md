@@ -8,13 +8,15 @@ Consider an order export. A button, an API authorization rule and an object stor
 
 [Download the portable plugin](dist/lauren-security-intelligence-1.0.0.zip) · [SHA-256](dist/lauren-security-intelligence-1.0.0.zip.sha256) · [Changelog](CHANGELOG.md)
 
+[Skills.sh catalog](https://skills.sh/mourapessoa/security-audit-lauren) · [secure-code](https://skills.sh/mourapessoa/security-audit-lauren/secure-code) · [security-audit](https://skills.sh/mourapessoa/security-audit-lauren/security-audit)
+
 ## Install for Codex
 
-Use Git, Node.js 22.20+ and npm. Run from the project where you want the skills. Inspect the source and review the proposed installation scope before confirming.
+Use Git, Node.js 22.20+ and npm. Run from the project where you want to install both skills from [v1.0.0](https://github.com/mourapessoa/Security-Audit-Lauren/tree/v1.0.0). Inspect the source and review the proposed installation scope before confirming.
 
 ```sh
 npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren --list
-npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren --skill security-audit --skill secure-code --agent codex
+npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.0.0 --skill security-audit --skill secure-code --agent codex --project --copy
 ```
 
 You can also [copy a single skill](docs/installation.md) without Node.js. The optional audit engine runs on Linux with Python 3.10+ and SQLite. Its built-in messages, reference guides and report headings are in Portuguese. Ask the agent to deliver its summary in English.
