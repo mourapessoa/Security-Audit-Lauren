@@ -182,7 +182,8 @@ def plan(j, audit, rows):
     else:
         for rank, item, fid, purpose in options:
             key = item["asset"]
-            worker = specialist(item["check"]) if not fid else ("remediation" if purpose == "analysis" else "validation")
+            base = item.get("base", item["check"])
+            worker = specialist(base) if not fid else ("remediation" if purpose == "analysis" else "validation")
             spec = assets[key]
             if (key in busy or set(spec["depends_on"]) & unfinished or
                     sum(t["worker"] == worker for t in active) >= budget["per_agent"] or
@@ -197,7 +198,7 @@ def plan(j, audit, rows):
             data = {"execution_id": uuid.uuid4().hex, "correlation_id": item["test_id"],
                     "retry_count": len(previous), "depends_on": spec["depends_on"],
                     "stop": "Risco de impacto, escopo insuficiente, orçamento esgotado ou ordem de pausa.",
-                    "check": item["check"], "test_id": item["test_id"], "purpose": purpose,
+                    "check": base, "item_id": item.get("item_id"), "test_id": item["test_id"], "purpose": purpose,
                     "finding": fid, "why": why, "scope": item["scope"], "depth": item["depth"],
                     "goal": rows[0]["data"]["goal"], "files": item["scope"]["files"],
                     "context": context_for(rows, item, fid), "allowed_tools": tools,

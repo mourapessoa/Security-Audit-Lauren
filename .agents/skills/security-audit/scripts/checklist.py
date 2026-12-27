@@ -1,5 +1,6 @@
 """KitSpec. Cada teste tem definição persistida e resultado independente da correção."""
 from collections import Counter
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -38,6 +39,31 @@ def catalog():
     return controls
 
 
+PROFILES = {
+    "bigtry": ("checklist-bigtry.md", "BT", 300),
+    "bigtry-down": ("big-checklistTry-down.md", "BD", 100),
+}
+
+
+@lru_cache(maxsize=1)
+def extended_controls():
+    definitions = {}
+    for name, (filename, prefix, count) in PROFILES.items():
+        path = Path(__file__).resolve().parents[1] / "references" / filename
+        lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line.startswith("- [ ] ")]
+        require(len(lines) == count, "Checklist estendido incompleto.")
+        for i, line in enumerate(lines, 1):
+            match = re.fullmatch(r"- \[ \] \*\*([A-Z]{2}-\d{3})\*\* `([^`]+)` · (.+)\. (.+\.)", line)
+            require(match, "Linha inválida no checklist estendido.")
+            item_id, base, title, reason = match.groups()
+            require(item_id == f"{prefix}-{i:03d}" and base in catalog(), "ID de controle inconsistente.")
+            key = base.partition(".")[0] + "." + item_id.lower()
+            definitions[key] = {"profile": name, "item_id": item_id, "base": base,
+                                "title": title, "reason": reason, "description": title + ". " + reason,
+                                "expected_result": catalog()[base]["expected_result"]}
+    return definitions
+
+
 def expand(kind, checks):
     if checks is None:
         checks = list(DEFAULTS[kind])
@@ -45,10 +71,12 @@ def expand(kind, checks):
     selected = []
     for check in checks:
         require(isinstance(check, str), "Use um ID de controle ou categoria.")
-        if check in DOMAINS:
+        if check in PROFILES:
+            selected.extend(k for k, spec in extended_controls().items() if spec["profile"] == check)
+        elif check in DOMAINS:
             selected.extend(c for c in catalog() if c.startswith(check + "."))
         else:
-            require(check in catalog(), "Controle desconhecido. Consulte o checklist.")
+            require(check in catalog() or check in extended_controls(), "Controle desconhecido. Consulte o checklist.")
             selected.append(check)
     require(selected, "Sem itens para o escopo.")
     return list(dict.fromkeys(selected))
@@ -56,7 +84,7 @@ def expand(kind, checks):
 
 def specification(asset, check):
     category = check.partition(".")[0]
-    spec = catalog()[check]
+    spec = catalog().get(check) or extended_controls()[check]
     return dict(spec, check=check, category=category, asset=asset["key"], depth=asset["depth"],
                 front="organizational" if category in CATEGORIES else "technical",
                 scope={"kind": asset["kind"], "identity": asset["identity"], "files": asset["files"]},

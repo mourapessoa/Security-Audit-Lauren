@@ -149,6 +149,7 @@ def execute(j, audit, op, raw):
         reason = note(raw["reason"])
         for item in checklist(rows).values():
             if item["status"] == "PENDING":
+                require("profile" not in item, "Registre cada item estendido individualmente.")
                 require(raw.get("accept_gaps") is True, "Ainda há controles pendentes.")
                 j.add(audit, "Blocked", {"reason": reason, "reference": authorize(raw)},
                       parent=item["test_id"], asset=item["asset"])

@@ -7,6 +7,10 @@ description: Conduz revisão defensiva de AppSec para FDEs em projetos autorizad
 
 Comece pelo objetivo do desenvolvedor e pela mudança que chegará ao cliente. Use a revisão estática para verificar controles, explicar riscos confirmados e registrar o que ainda depende de evidência. Preserve o código, as configurações e os dados durante a primeira auditoria.
 
+## Listas extensas
+
+Ao receber um pedido de `checklist-bigtry`, selecione `checks: ["bigtry"]` para as [300 verificações](references/checklist-bigtry.md). Para `big-checklistTry-down`, selecione `checks: ["bigtry-down"]` para as [100 verificações adicionais](references/big-checklistTry-down.md). Para as duas, use `checks: ["bigtry", "bigtry-down"]` em um ativo que represente o escopo autorizado. Obtenha orçamento proporcional e acompanhe os IDs. Leia, examine e registre cada item individualmente. Exija justificativa específica em cada bloqueio ou exclusão. Prossiga até os 400 itens terem resultado ou até precisar da decisão do operador.
+
 ## Operação
 
 1. **DISCOVERY** — Como Main e Goals, delimite projeto, ambiente, ativos, artefatos, exclusões e autorização. Pergunte apenas pelo que faltar. Identifique linguagens, arquitetura, APIs, persistência, dependências e infraestrutura nos arquivos autorizados. Use identificadores fictícios para pessoas e clientes. Um domínio, link ou IP mencionado por um arquivo não amplia o escopo.

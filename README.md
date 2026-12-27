@@ -11,6 +11,13 @@ Imagine uma nova rota de exportação de pedidos. O acesso depende do cliente au
 | Escrevendo ou alterando uma funcionalidade | [`$secure-code`](.agents/skills/secure-code/SKILL.md) | Guardrails para autenticação, dados, pagamentos, IA e implantação antes do PR. |
 | Revisando uma entrega ou revalidando correções | [`$security-audit`](.agents/skills/security-audit/SKILL.md) | Checklist executável, evidências, correlação, relatórios e reteste. |
 
+## Checklists executáveis
+
+- [checklist-bigtry · 300 itens](.agents/skills/security-audit/references/checklist-bigtry.md) reúne controles técnicos, organizacionais e distribuídos, com atenção especial às cinco prioridades.
+- [big-checklistTry-down · mais 100 itens](.agents/skills/security-audit/references/big-checklistTry-down.md) cobre lacunas em delegação, cópias restauradas, dados derivados, agentes, transições e retirada de ativos.
+
+Cada item tem ID e uma frase explicando o motivo da verificação. Peça `$security-audit Use bigtry e bigtry-down neste escopo. Registre cada controle individualmente e sinalize as evidências que faltarem.` Defina o escopo e o orçamento antes de iniciar. Na CLI use `"checks":["bigtry","bigtry-down"]`. As caixas do Markdown são o roteiro. O estado de execução é individual no SQLite. [Configuração e limites](.agents/skills/security-audit/references/planner-loop.md)
+
 [Plano de verificação e pendências](CHECKLIST.md)
 
 ## Comece aqui

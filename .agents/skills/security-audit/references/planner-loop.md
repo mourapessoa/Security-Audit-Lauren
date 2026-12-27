@@ -82,3 +82,9 @@ O Worker pode propor `hypotheses` no objeto `result` com uma ou mais perguntas f
 - `budget` recebe autorização e `limits` completos para substituir os limites. Se esgotados, avise e aguarde uma decisão. Não reduza a profundidade.
 - `verify` recebe tarefa, Worker e `sample`. Consulte [API e negócio](api-security.md), [IA](ai-security.md) ou [sistemas distribuídos](distributed-security.md). Vincule a execução a uma evidência em `submit`. Um sinal isolado não confirma um achado.
 - `behavior` lista as relações operacionais e simulações. `scenarios` reúne as correlações. Consulte [cenários](attack-scenarios.md) para os requisitos de comprovação.
+
+## Execução das duas listas
+
+Os IDs `BT-001` a `BT-300` e `BD-001` a `BD-100` são estáveis. A CLI expande `bigtry` e `bigtry-down` na inicialização. Também aceita seleções individuais no formato `auth.bt-001`. Cada linha preserva seu ID de origem, o motivo, o domínio e o contrato de resultado. Consulte `packet` para obter o texto integral do item.
+
+Como referência, para uma rodada de 400 itens em um escopo, reserve ao menos 400 ciclos e 480.000 tokens de planejamento. Proponha ao responsável um orçamento adequado antes da execução. Uma configuração de exemplo é `{"cycles":450,"per_worker":400,"token_budget":540000,"parallel":1}`. Os 50 ciclos adicionais são uma reserva para aprofundamento ou tratamento. Atribuir as duas listas a vários ativos multiplica o número de testes. Redimensione conforme a cobertura e use `budget` com autorização para rever limites. O comando `finish` impede pular coletivamente itens dessas listas.
