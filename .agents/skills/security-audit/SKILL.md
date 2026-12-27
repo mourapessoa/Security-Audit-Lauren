@@ -4,7 +4,7 @@ description: >-
   Run a defensive security audit or AppSec review of authorized code, API contracts and configuration.
   Use for authorization matrices, tenant isolation, business rules, incomplete implementations, concurrency,
   AI agent permissions, dependencies and organizational controls. Correlate findings with evidence,
-  track remediation and retest fixes. Includes Go, Rust, Kotlin and Java review profiles.
+  track remediation and retest fixes. Supports Go-only projects and language-specific reviews in Go, Rust, Kotlin, Java, JS, TS, Python and PHP.
   Use para auditoria de segurança, revisão de código, análise de riscos e revalidação de correções.
 ---
 
@@ -14,13 +14,17 @@ Answer in the user's language. Keep IDs, status values and CLI field names uncha
 
 Comece pelo objetivo do desenvolvedor e pela mudança que chegará ao cliente. Use a revisão estática para verificar controles, explicar riscos confirmados e registrar o que ainda depende de evidência. Preserve o código, as configurações e os dados durante a primeira auditoria.
 
+## Escolher o motor
+
+Antes de escolher o runtime, identifique as restrições do projeto e as ferramentas permitidas. Para ambientes exclusivamente Go, use [o protocolo Go](references/go-only.md) e o binário `lauren` da [distribuição separada](https://github.com/mourapessoa/Security-Audit-Lauren/blob/main/docs/go.md). Se Python ou Node estiverem proibidos, dispense os comandos dessas ferramentas. O modo Go executa um subconjunto sequencial com estado JSON e revisão supervisionada. Não misture estados dos dois motores. Se não houver executável permitido, ofereça revisão manual e explicite a limitação.
+
 ## Listas extensas
 
 Ao receber um pedido de `checklist-bigtry`, selecione `checks: ["bigtry"]` para as [300 verificações](references/checklist-bigtry.md). Para `big-checklistTry-down`, selecione `checks: ["bigtry-down"]` para as [100 verificações adicionais](references/big-checklistTry-down.md). Para as duas, use `checks: ["bigtry", "bigtry-down"]` em um ativo que represente o escopo autorizado. Obtenha orçamento proporcional e acompanhe os IDs. Leia, examine e registre cada item individualmente. Exija justificativa específica em cada bloqueio ou exclusão. Prossiga até os 400 itens terem resultado ou até precisar da decisão do operador.
 
 ## Revisar se o fluxo foi concluído
 
-Use os caminhos autorizados em `files`. No `packet` consulte `language_profiles` por arquivo. Para [Go e Rust](references/go-rust.md) ou [Kotlin e Java](references/kotlin-java.md), compare as obrigações específicas com as saídas de sucesso, erro e cancelamento. Identifique a última etapa comprovada e os controles compensatórios. Uma anotação TODO, ausência de documento ou falta de teste isolada não comprova defeito.
+Use os caminhos autorizados em `files`. No `packet` consulte `language_profiles` por arquivo. Para [Go e Rust](references/go-rust.md), [Kotlin e Java](references/kotlin-java.md) ou [Python, JavaScript, TypeScript e PHP](references/web-languages.md), compare as obrigações específicas com as saídas de sucesso, erro e cancelamento. Identifique a última etapa comprovada e os controles compensatórios. Uma anotação TODO, ausência de documento ou falta de teste isolada não comprova defeito.
 
 Siga o [ciclo de conferência de etapas](references/planner-loop.md#etapas-incompletas-por-linguagem). Só peça aprofundamento de uma etapa obrigatória parcial ou ausente com evidência no próprio arquivo. Registre o retorno em `completion`. O Planner distribui uma passagem por vez e prioriza os itens principais. Examine ponto a ponto a lista complementar gerada e respeite os limites. Não execute código do projeto para preencher uma lacuna.
 
@@ -31,7 +35,7 @@ Siga o [ciclo de conferência de etapas](references/planner-loop.md#etapas-incom
 3. **VALIDATION** — Confira o retorno, a origem e as limitações segundo [gestão de evidências](references/evidence-management.md). Verifique controles de compensação e contexto da versão. Aplique a [classificação de risco](references/severity-classification.md). Submeta a conclusão revisada ao motor. Consulte `metrics` e repita `plan` a cada retorno. Interrompa se o operador pedir.
 4. **REMEDIATION** — Entregue os dois relatórios, explique prioridades e peça autorização específica antes de editar. Siga as transições documentadas de tratamento. Após uma correção autorizada e regressão, registre `retest` para cada achado, compare a evidência original com o novo artefato e preserve o histórico. Uma tentativa inconclusiva mantém o risco comprovado em aberto.
 
-Use `python3 -B -E -s scripts/engine.py --help` a partir da pasta da skill. Informe `--project` com a raiz autorizada, `--state` com diretório privado externo e `--audit` com ID único. O exemplo completo fica no [README](../../../README.md). A execução dos comandos, os JSON necessários e o funcionamento sem servidor estão descritos dentro desta pasta. Se a persistência não for autorizada, mantenha o registro minimizado na conversa, sinalize a limitação e dispense o motor em disco.
+No modo Python use `python3 -B -E -s scripts/engine.py --help` a partir da pasta da skill. Informe `--project` com a raiz autorizada, `--state` com diretório privado externo e `--audit` com ID único. O exemplo completo fica no [README](../../../README.md). A execução dos comandos, os JSON necessários e o funcionamento sem servidor estão descritos dentro desta pasta. Se a persistência não for autorizada, mantenha o registro minimizado na conversa, sinalize a limitação e dispense o motor em disco.
 
 ## Limites operacionais
 

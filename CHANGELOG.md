@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Add a standalone Go supervisor, a Go-only Skill and an offline source distribution for Linux. Keep all state outside the reviewed repository.
+- Share language profiles, control catalogs, Worker routing and task transitions between runtimes. Add Python, JavaScript, TypeScript and PHP routing.
+- Validate catalog parity, a common review round, metadata opt-in, supervised planning, pause, recovery and separate remediation. See the [Go guide](docs/go.md) for the supported subset.
+
 ## 1.0.0
 
 First versioned distribution of Lauren Security Intelligence.

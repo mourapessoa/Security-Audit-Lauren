@@ -4,22 +4,13 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-from memory import require
-from organization import CATEGORIES, ORG_KINDS
-from distributed import KINDS
+from memory import RUNTIME, require
+from organization import CATEGORIES
 from workers import DOMAINS, allowed_tools
 
-OUTCOMES = {"approved": "PASSED", "issue": "FAILED", "blocked": "BLOCKED",
-            "needs-validation": "NEEDS_REVIEW", "not-applicable": "NOT_APPLICABLE"}
-SEVERITIES = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFORMATIONAL"]
-DEFAULTS = {
-    **ORG_KINDS, **KINDS,
-    "api": ("api", "auth"), "endpoint": ("api", "auth"), "application": ("code", "web", "auth", "privacy"),
-    "cloud": ("cloud",), "device": ("iot",), "infrastructure": ("infra",),
-    "domain": ("osint",), "subdomain": ("osint",), "ip": ("network",), "port": ("network",),
-    "service": ("network",), "dependency": ("dependencies",), "technology": ("dependencies",),
-    "version": ("dependencies",),
-}
+OUTCOMES = RUNTIME["outcomes"]
+SEVERITIES = RUNTIME["severities"]
+DEFAULTS = RUNTIME["defaults"]
 
 
 @lru_cache(maxsize=1)

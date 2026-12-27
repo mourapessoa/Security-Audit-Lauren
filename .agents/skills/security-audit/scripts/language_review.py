@@ -2,31 +2,20 @@
 from functools import lru_cache
 from pathlib import Path
 
-from memory import integer, note, one, require
+from memory import RUNTIME, integer, note, one, require
 
-SUFFIXES = {".go": "go", ".rs": "rust", ".kt": "kotlin", ".kts": "kotlin", ".java": "java"}
-MANIFESTS = {"go.mod": "go", "go.sum": "go", "go.work": "go", "Cargo.toml": "rust", "Cargo.lock": "rust"}
-MAX_REFINEMENTS = 100
-# Uma pergunta diferente em cada passagem. O Planner pode parar sem repetir a mesma verificação.
-PASSES = (
-    "Comparar a obrigação com o contrato e a versão aplicável.",
-    "Localizar a última etapa efetivamente concluída no caminho normal.",
-    "Reconciliar a saída por erro com a limpeza ou compensação exigida.",
-    "Conferir se o chamador condiciona a confirmação ao término da etapa.",
-    "Procurar um controle compensatório ou uma regressão que contrarie a suspeita.",
-    "Comparar o cancelamento ou a interrupção com o estado final documentado.",
-    "Verificar a consistência do estado em retomadas e novas tentativas.",
-    "Conferir a identidade e as permissões ao atravessar a fronteira do componente.",
-    "Reconciliar a evidência com a configuração e a variante de entrega declaradas.",
-    "Delimitar o impacto demonstrado, as contraprovas e as lacunas residuais.",
-)
+LANGUAGES = RUNTIME["languages"]
+SUFFIXES = {ext: name for name, cfg in LANGUAGES.items() for ext in cfg["extensions"]}
+MANIFESTS = {file: name for name, cfg in LANGUAGES.items() for file in cfg["manifests"]}
+MAX_REFINEMENTS = RUNTIME["max_refinements"]
+PASSES = RUNTIME["passes"]
 
 
 @lru_cache(maxsize=1)
 def profiles():
     root = Path(__file__).resolve().parents[1] / "references"
     rules = {name: {} for name in set(SUFFIXES.values())}
-    for doc in ("go-rust.md", "kotlin-java.md"):
+    for doc in sorted({cfg["reference"] for cfg in LANGUAGES.values()}):
         for line in (root / doc).read_text(encoding="utf-8").splitlines():
             if not line.startswith("| `"):
                 continue

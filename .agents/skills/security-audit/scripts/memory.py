@@ -10,6 +10,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
+# Contrato compartilhado com o executável Go. Nunca ler política do projeto avaliado.
+RUNTIME = json.loads((Path(__file__).resolve().parents[1] / "references/runtime.json").read_text(encoding="utf-8"))
+
+
 def require(condition, message):
     if not condition:
         raise ValueError(message)
@@ -74,6 +78,7 @@ class Journal:
         info = folder.stat()
         require(info.st_uid == os.getuid() and stat.S_IMODE(info.st_mode) == 0o700,
                 "O diretório de estado deve pertencer ao operador e ter modo 0700.")
+        require(not any(folder.glob("*.lauren.json")), "Use um diretório separado do estado Go.")
         self.project = project
         db = folder / (digest(str(project)) + ".sqlite3")
         require(create or db.is_file(), "Estado inexistente neste projeto.")

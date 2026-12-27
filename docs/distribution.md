@@ -24,13 +24,17 @@ Run `python3 -B tools/distribution_status.py` from the repository root to query 
 
 Compare snapshots by release. Stars and forks describe GitHub engagement. Catalog install counts, when available, describe installations. Record feedback from public [issues](https://github.com/mourapessoa/Security-Audit-Lauren/issues) separately. None of these metrics measures successful audits. Never include sensitive reports in feedback.
 
+## Native Go distribution
+
+See [Go installation and limits](go.md). This package is distributed separately from the plugin. The default branch hosts an offline Go source archive and a Linux amd64 build with the matching skill instructions and checksums.
+
 ## Portable plugin
 
-[Plugin ZIP](../dist/lauren-security-intelligence-1.0.0.zip) · [SHA-256](../dist/lauren-security-intelligence-1.0.0.zip.sha256) · [Manifest](../plugin/plugin.json)
+[Plugin ZIP](../dist/lauren-security-intelligence-1.1.0.zip) · [SHA-256](../dist/lauren-security-intelligence-1.1.0.zip.sha256) · [Manifest](../plugin/plugin.json)
 
 The archive uses the [Agent Plugins format](https://developers.openai.com/plugins/build/plugins). It contains `plugin.json`, the icon and two directories under `skills/`. It has no MCP servers, hooks or login flow. The reusable package requires no network service. The optional audit CLI needs a compatible local runtime.
 
-From the repository root, verify the archive with `python3 -B tools/validate_distribution.py`. To verify only a downloaded file, download both files and run `sha256sum -c lauren-security-intelligence-1.0.0.zip.sha256` from their directory. Compare the hash against a trusted checkout of the intended release.
+From the repository root, verify the archive with `python3 -B tools/validate_distribution.py`. To verify only a downloaded file, download both files and run `sha256sum -c lauren-security-intelligence-1.1.0.zip.sha256` from their directory. Compare the hash against a trusted checkout of the intended release.
 
 ### Public directory submission
 

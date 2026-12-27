@@ -54,3 +54,12 @@ Cada conclusão vale para o artefato e a amostra indicados. O [teste de aceitaç
 - [ ] Definir a licença com o titular do projeto antes de publicar permissões de reutilização.
 - [ ] Conferir a identidade do publicador no portal da OpenAI, enviar o ZIP e acompanhar a revisão para publicação no diretório.
 - [ ] Acompanhar dados de instalações e feedback de usuários após a indexação. Não inferir adoção pelo número de testes internos.
+
+## Execução em ambientes exclusivos Go
+
+- [x] Distribuir [binário e fontes](docs/go.md) em arquivos separados da distribuição Python.
+- [x] Conferir a política `go-only`, leitura de metadados por autorização, estados, bloqueio, pausa, retomada, entrega idempotente e reteste com dados sintéticos.
+- [x] Comparar IDs, textos e roteamento de 526 controles nos dois modos e uma rodada do contrato de revisão.
+- [ ] Medir volume sustentável por tamanho do estado JSON e testar outros sistemas e arquiteturas antes de oferecer binários adicionais.
+- [ ] Avaliar migração entre estados apenas com autorização, compatibilidade de histórico e testes de restauração.
+- [ ] Validar equivalência de hipóteses, cenários, relatórios Markdown e simulações avançadas antes de anunciá-los no modo Go.

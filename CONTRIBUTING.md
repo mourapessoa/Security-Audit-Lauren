@@ -28,3 +28,7 @@ The test installs from the current checkout into a clean directory. CLI telemetr
 4. Repeat all validations and confirm that the release tag identifies the same tested commit. Treat published tags as immutable.
 
 The builder includes the plugin manifest, the icon and the two reviewed skill trees. The [distribution guide](docs/distribution.md) explains public listing, validation and the boundary between a Git tag and a directory submission.
+
+## Go runtime
+
+Use Linux and Go 1.25+ to run `go vet ./...` and `go test ./...`. Run `go test -race ./...` when a suitable C toolchain is available. No module dependencies are needed. The release job uses Go 1.26.12 for reproducibility. Update `version` in `engine.go` together with the plugin version and documentation. From the repository root run `python3 -B tools/build_go.py`, then `python3 -B tools/build_go.py --check`. This maintainer tool verifies the catalog and compares a supervised round with Python. It builds the executable inside a clean copy of the Go-only archive.

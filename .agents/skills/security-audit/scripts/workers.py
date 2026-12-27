@@ -1,21 +1,11 @@
 """Especialistas instruídos pelos perfis Markdown. Recebem apenas uma atribuição."""
 from pathlib import Path
 
-from memory import require
+from memory import RUNTIME, require
 from controls import BY_DOMAIN, CONTRACTS
-from organization import CATEGORIES
 from distributed import CATEGORIES as DISTRIBUTED
 
-DOMAINS = {
-    **dict.fromkeys(DISTRIBUTED, "distributed"),
-    **dict.fromkeys(CATEGORIES, "organizational"),
-    "osint": "osint", "network": "network", "infra": "infrastructure", "web": "web",
-    "frontend": "web", "api": "api", "auth": "authentication", "business": "business-logic", "injection": "injection",
-    "dependencies": "vulnerability", "cloud": "cloud", "mobile": "mobile",
-    "iot": "iot", "ai": "ai-security", "code": "code-analysis",
-    "data": "database", "secrets": "code-analysis", "privacy": "code-analysis",
-}
-DOMAINS["microservices"] = "microservices"
+DOMAINS = RUNTIME["workers"]
 ADAPTERS = {"dependencies": "dependency-audit", "code": "static-analysis", "secrets": "secrets-audit"}
 
 
@@ -39,6 +29,4 @@ def allowed_tools(check, spec, trigger):
     return tools
 
 def specialist(check):
-    if check in ("api.object", "api.tenant", "api.function", "auth.access", "auth.admin"):
-        return "authorization"
-    return DOMAINS[check.partition(".")[0]]
+    return RUNTIME["overrides"].get(check, DOMAINS[check.partition(".")[0]])

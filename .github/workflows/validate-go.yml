@@ -1,0 +1,44 @@
+name: Validate Go runtime
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      GOWORK: 'off'
+      GOTOOLCHAIN: local
+      GOPROXY: 'off'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify and unpack the pinned Go toolchain
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fLsS --retry 2 --max-time 120 -o go-sdk.tgz https://go.dev/dl/go1.26.12.linux-amd64.tar.gz
+          echo '625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f  go-sdk.tgz' | sha256sum -c -
+          tar -xzf go-sdk.tgz
+          echo "$RUNNER_TEMP/go/bin" >> "$GITHUB_PATH"
+          echo "GOROOT=$RUNNER_TEMP/go" >> "$GITHUB_ENV"
+      - name: Check Go, concurrent planning and both distributions
+        run: |
+          test -z "$(gofmt -l *.go cmd/lauren/*.go)"
+          go vet ./...
+          go test -race -count=1 ./...
+          python3 -B tools/build_go.py --check
+      - name: Run the rebuilt lab in a container with no other executables
+        run: |
+          CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/lauren" ./cmd/lauren
+          cd "$RUNNER_TEMP"
+          mkdir -p context/empty/tmp
+          cp lauren context/empty/
+          printf 'FROM scratch\nCOPY empty/ /\nENTRYPOINT ["/lauren"]\n' > context/Dockerfile
+          docker build --network none -t lauren-lab context
+          docker run --rm --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=32m --cap-drop ALL --user 65534:65534 lauren-lab demo

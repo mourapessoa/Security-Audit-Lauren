@@ -1,14 +1,10 @@
 """Hipóteses sobre controles e correlação de impactos documentados, sem interpretador de comandos."""
 from checklist import SEVERITIES
 from state_machine import finding_status
-from memory import digest, note, one, require
+from memory import RUNTIME, digest, note, one, require
 
 DEPTHS = ("STANDARD", "DEEP", "EXPERT")
-FACETS = {
-    "STANDARD": ("condition",),
-    "DEEP": ("condition", "variations", "boundaries"),
-    "EXPERT": ("condition", "variations", "boundaries", "dependencies", "combined_impact"),
-}
+FACETS = RUNTIME["facets"]
 
 
 def review(raw, depth, outcome):

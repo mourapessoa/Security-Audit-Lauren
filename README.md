@@ -8,7 +8,7 @@ A **security-audit** reúne práticas de segurança que um FDE precisa aplicar e
 
 Imagine uma nova rota de exportação de pedidos. O acesso depende do cliente autenticado, a resposta contém dados pessoais e o arquivo passa por um bucket. Uma única revisão pode acompanhar a autorização na API, os campos exportados, a biblioteca que gera o arquivo, as permissões do bucket e a retenção dos dados. Cada especialista usa o contexto já registrado pelos demais.
 
-[Plugin 1.0.0 em ZIP](dist/lauren-security-intelligence-1.0.0.zip) · [SHA-256](dist/lauren-security-intelligence-1.0.0.zip.sha256) · [Histórico de versões](CHANGELOG.md)
+[Plugin 1.1.0 em ZIP](dist/lauren-security-intelligence-1.1.0.zip) · [SHA-256](dist/lauren-security-intelligence-1.1.0.zip.sha256) · [Histórico de versões](CHANGELOG.md)
 
 [Catálogo no Skills.sh](https://skills.sh/mourapessoa/security-audit-lauren) · [secure-code](https://skills.sh/mourapessoa/security-audit-lauren/secure-code) · [security-audit](https://skills.sh/mourapessoa/security-audit-lauren/security-audit)
 
@@ -23,11 +23,21 @@ Para usar as duas Skills no Codex, siga a [instalação rápida](#instalação-r
 
 ## Instalação rápida
 
-No projeto em que deseja usar as Skills, confira a origem e instale só o que precisar. Use Git, Node.js 22.20+ e npm com `npx`. O exemplo copia as duas Skills da versão [v1.0.0](https://github.com/mourapessoa/Security-Audit-Lauren/tree/v1.0.0) para o projeto atual.
+### Ambiente exclusivo Go
+
+Baixe [Lauren para Linux x86-64](dist/lauren-go-1.1.0-linux-amd64.zip) e confira o [SHA-256](dist/lauren-go-1.1.0-linux-amd64.zip.sha256). Extraia fora do projeto, execute `./lauren demo` e use a pasta `security-audit` incluída no pacote. A ferramenta roda sem Python, Node.js ou instalação de dependências no projeto. Também há [fontes para compilar offline](dist/lauren-go-1.1.0-source.zip).
+
+> $security-audit Use o motor Go com política go-only. Revise na fixture autorizada se um erro de commit chega ao chamador. Preserve o projeto e registre as limitações.
+
+O modo Go conduz o checklist, entrega tarefas ao revisor, registra evidências, retoma o estado e acompanha o reteste. [Instalação, diferenças entre os modos e limites](docs/go.md).
+
+### Instalação das duas Skills pela CLI
+
+No projeto em que deseja usar as Skills, confira a origem e instale só o que precisar. Use Git, Node.js 22.20+ e npm com `npx`. O exemplo copia as duas Skills da versão [v1.1.0](https://github.com/mourapessoa/Security-Audit-Lauren/tree/v1.1.0) para o projeto atual.
 
 ```sh
 npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren --list
-npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.0.0 --skill security-audit --skill secure-code --agent codex --project --copy
+npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.1.0 --skill security-audit --skill secure-code --agent codex --project --copy
 ```
 
 Depois, peça `$security-audit Revise apenas as mudanças deste PR. Verifique o isolamento por cliente e indique o que não conseguiu comprovar.` Para aplicar os critérios antes de editar, use `$secure-code`. Consulte o [guia de instalação](docs/installation.md) para escolher outra versão, instalar manualmente ou usar outro agente.
@@ -45,7 +55,7 @@ Cada item tem ID e uma frase explicando o motivo da verificação. Peça `$secur
 
 1. Coloque a pasta [security-audit](.agents/skills/security-audit/) em `.agents/skills/` na raiz do projeto que você desenvolve. Se já estiver usando este repositório, a pasta está no lugar certo.
 2. Abra o projeto no Codex. Digite `$security-audit` e descreva a mudança, os arquivos autorizados, o ambiente e as restrições.
-3. Para manter histórico entre sessões, indique uma pasta privada de estado fora do projeto. O motor requer Python 3.10+ com SQLite em Linux. O exemplo executável abaixo funciona também em um terminal sem modelo de IA.
+3. Para manter histórico entre sessões, indique uma pasta privada de estado fora do projeto. Em Linux, escolha o supervisor Go com estado JSON ou o motor Python 3.10+ com SQLite. O exemplo executável abaixo funciona também em um terminal sem modelo de IA.
 
 ```text
 $security-audit Revise a exportação de pedidos antes do PR. Autorizo somente
@@ -249,7 +259,7 @@ O resultado esperado é uma tarefa concluída, um controle aprovado e zero achad
 
 ## Instalação, dependências e validação
 
-- O motor usa a biblioteca padrão do Python e grava um SQLite privado fora do projeto. Dispensa servidor e conta de provedor para o fluxo manual.
+- O motor Python usa a biblioteca padrão e grava um SQLite privado fora do projeto. O modo Go mantém o estado em JSON com gravação atômica e bloqueio local. Dispensa servidor e conta de provedor para o fluxo manual.
 - Os três adaptadores Bash são opcionais. Exigem Linux com Bubblewrap funcional e, conforme o controle, Semgrep, Gitleaks ou Trivy com base offline. Uma ferramenta ausente gera uma limitação registrada. [Limites e isolamento](.agents/skills/security-audit/references/infrastructure-security.md)
 - Para conferir o motor, execute `python3 -B -m unittest discover -s .agents/skills/security-audit/tests -v`. Os testes usam projetos fictícios, entradas simuladas e diretórios temporários.
 
@@ -260,7 +270,10 @@ examples/                     Quatro cenários sintéticos reproduzíveis
 plugin/                       Manifesto e ícone
 dist/                         Pacote versionado e checksum
 tools/                        Validação, empacotamento e visibilidade
-.github/workflows/            Testes do motor e da instalação
+.github/workflows/            Testes do motor, do Go e da instalação
+go.mod e *.go                 Motor Go e testes do protocolo compartilhado
+cmd/lauren/main.go            Entrada da CLI Go
+dist/                         Distribuições versionadas e checksums
 .agents/skills/secure-code/   Guardrails para desenvolvimento
 .agents/skills/security-audit/
 ├── SKILL.md                  Instruções para o Codex

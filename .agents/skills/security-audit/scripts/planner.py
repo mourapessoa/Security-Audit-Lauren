@@ -3,7 +3,7 @@ import ipaddress
 import uuid
 import re
 
-from memory import integer, note, one, relative, require, short
+from memory import RUNTIME, integer, note, one, relative, require, short
 
 from analysis import DEPTHS, FACETS, hypotheses, proposal
 from checklist import SEVERITIES, checklist, expand, specification
@@ -14,7 +14,7 @@ from workers import specialist, allowed_tools
 from language_review import MAX_REFINEMENTS, PASSES, completion
 
 KINDS = "domain subdomain ip port service technology version application api endpoint infrastructure dependency cloud device".split() + list(ORG_KINDS) + list(DISTRIBUTED_KINDS)
-COST = 1200  # Reserva de tokens por atribuição, também usada no limite superior de ciclos.
+COST = RUNTIME["cost"]  # Reserva de tokens por atribuição, também usada no limite superior de ciclos.
 
 
 def scope_item(raw):

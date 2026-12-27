@@ -1,6 +1,6 @@
 # Arquitetura do Security Intelligence Engine
 
-Use esta referência para adaptar a skill a outro ambiente de desenvolvimento. O fluxo mínimo exige Python 3.10+, SQLite incluído na biblioteca padrão, um sistema POSIX e uma pasta privada autorizada. A implementação de referência é Linux. O revisor pode ser uma pessoa ou um modelo no ambiente do operador.
+Use esta referência para adaptar a skill a outro ambiente de desenvolvimento. O [modo Go](go-only.md) distribui um executável independente com estado JSON e relatórios estruturados. Os dois modos usam o [contrato comum](runtime.json) e os mesmos controles, com um supervisor e um Planner por auditoria. O modo Python exige Python 3.10+, SQLite incluído na biblioteca padrão, um sistema POSIX e uma pasta privada autorizada. A implementação de referência é Linux. O revisor pode ser uma pessoa ou um modelo no ambiente do operador.
 
 ## Fronteiras entre camadas
 

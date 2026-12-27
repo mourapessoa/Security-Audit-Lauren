@@ -3,14 +3,15 @@
 | Component | Requirements | Validated behavior | Limits |
 | --- | --- | --- | --- |
 | Skill discovery | Agent Skills manifests | Two distinct names with YAML frontmatter, bilingual descriptions and optional OpenAI interface metadata | Ranking and implicit activation depend on the host |
-| CLI installation | Node.js 22.20+, npm, Git and `skills@1.12.2` | Discovery and installation from GitHub, 80 matching skill files, installed demo verified | Other agent targets and global installation require their own validation |
+| CLI installation | Node.js 22.20+, npm, Git and `skills@1.12.2` | Discovery and installation from GitHub, matching skill files, installed demo verified | Other agent targets and global installation require their own validation |
 | `secure-code` | Reader for Markdown and relative references | Standalone guardrails and report template | No scanner or background process |
-| `security-audit` | Linux, Python 3.10+ with SQLite and a private state directory for persistent use | Synthetic workflow, evidence, checkpoints and separate remediation progress | Single host, supervised review |
+| `security-audit` (Go) | [Standalone Linux x86-64 executable](go.md) or Go 1.25+ for a source build | Scoped metadata, supervised sequential checklist, evidence, private JSON state, pause, recovery and retest | Separate storage, manual review, no external adapter or scenario engine |
+| `security-audit` (Python) | Linux, Python 3.10+ with SQLite and a private state directory for persistent use | Synthetic workflow, evidence, checkpoints and separate remediation progress | Single host, supervised review |
 | Optional local adapters | Bash, Bubblewrap and the applicable tool with local data | Shell syntax, help and handling of unavailable tools | No live tool or service validation in distribution tests |
-| Language profiles | Authorized filenames and supporting evidence | Go, Rust, Kotlin and Java routing with synthetic examples | No compilation or language server |
+| Language profiles | Authorized filenames and supporting evidence | Go, Rust, Kotlin, Java, JavaScript, TypeScript, Python and PHP routing with synthetic examples | No compilation or language server |
 | Agent plugins | Host with support for the packaged manifest | Manifest checked against schema 1.0.0 and the packaged demo exercised | Public listing requires separate review |
 
-The engine uses Python's standard library. CI and the package checks may use additional validation tools. No hosted LLM, MCP server, third-party database or API key is required by the demonstration. See the [test results](../RESULTADOS.md) and [known gaps](../CHECKLIST.md).
+The Python engine uses its standard library. CI and the package checks may use additional validation tools. No hosted LLM, MCP server, third-party database or API key is required by the demonstration. See the [test results](../RESULTADOS.md) and [known gaps](../CHECKLIST.md).
 
 ## Selecting an agent
 

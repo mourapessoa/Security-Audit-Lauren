@@ -1,14 +1,8 @@
 """Transições de auditoria e de atribuições. O coordenador é o único escritor operacional."""
-from memory import note, one, require
+from memory import RUNTIME, note, one, require
 
-TERMINAL = {"VERIFIED", "FALSE_POSITIVE", "ACCEPTED_RISK", "DEFERRED"}
-TRANSITIONS = {
-    "REMEDIATION_PROPOSED": {"APPROVAL_REQUIRED", "ACCEPTED_RISK", "DEFERRED"},
-    "APPROVAL_REQUIRED": {"REMEDIATING", "ACCEPTED_RISK", "DEFERRED"},
-    "REMEDIATING": {"FIXED", "DEFERRED"},
-    "VALIDATION_REQUIRED": {"DEFERRED", "OPEN"},
-    "DEFERRED": {"OPEN"}, "ACCEPTED_RISK": {"OPEN"},
-}
+TERMINAL = set(RUNTIME["terminal"])
+TRANSITIONS = RUNTIME["transitions"]
 
 
 def assigned(rows):
@@ -107,12 +101,7 @@ def gate(j, audit, op, request, **anchor):
     j.add(audit, "Gate", data, **anchor)
     return data
 
-TASK_TRANSITIONS = {
-    "PENDING": {"APPROVAL_REQUIRED", "APPROVED", "CANCELLED"},
-    "APPROVAL_REQUIRED": {"APPROVED", "CANCELLED", "BLOCKED"},
-    "APPROVED": {"RUNNING", "CANCELLED"},
-    "RUNNING": {"COMPLETED", "FAILED", "BLOCKED", "CANCELLED"},
-}
+TASK_TRANSITIONS = RUNTIME["task_transitions"]
 
 
 def task_states(rows):

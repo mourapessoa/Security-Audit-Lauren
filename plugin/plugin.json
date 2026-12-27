@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "lauren-security-intelligence",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Secure coding guardrails and evidence-based AppSec reviews for developers and Forward Deployed Engineers.",
   "author": {
     "name": "mourapessoa",
@@ -24,7 +24,7 @@
       "interface": {
         "displayName": "Lauren Security Intelligence",
         "shortDescription": "Review code and verify fixes",
-        "longDescription": "Review an authorized change, connect observations across application layers and track findings through remediation. Use Secure Code before editing authentication, data or API boundaries. Use Security Audit to compare role and tenant permissions, review business rules, inspect incomplete operations and document evidence gaps. Includes synthetic examples. The optional persistent workflow requires Linux, Python 3.10+ and SQLite. The bundled engine does not send requests to live targets. The guides and built-in reports are in Portuguese. Ask the agent for an English summary.",
+        "longDescription": "Review an authorized change, connect observations across application layers and track findings through remediation. Use Secure Code before editing authentication, data or API boundaries. Use Security Audit to compare role and tenant permissions, review business rules, inspect incomplete operations and document evidence gaps. Includes synthetic examples. Use Linux with Python 3.10+ and SQLite for the bundled workflow, or the separate Go binary for a supervised subset. The bundled engine does not send requests to live targets. The guides and built-in reports are in Portuguese. Ask the agent for an English summary.",
         "developerName": "mourapessoa",
         "category": "Developer Tools",
         "websiteURL": "https://github.com/mourapessoa/Security-Audit-Lauren#readme",

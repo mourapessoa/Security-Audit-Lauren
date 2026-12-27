@@ -49,7 +49,8 @@ def contents():
         if not filename:
             continue
         relative = Path(filename.removeprefix(PREFIX))
-        require(relative.parts[0] in NAMES and relative.suffix in {".py", ".md", ".sh", ".yaml"},
+        require(relative.parts[0] in NAMES and (relative.suffix in {".py", ".md", ".sh", ".yaml"} or
+                relative.as_posix() == "security-audit/references/runtime.json"),
                 f"Unexpected skill file {relative}")
         require(not any(p.startswith(".") for p in relative.parts), "Hidden file in bundle")
         files["skills/" + relative.as_posix()] = ROOT / filename
