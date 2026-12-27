@@ -8,7 +8,7 @@ A **security-audit** reúne práticas de segurança que um FDE precisa aplicar e
 
 Imagine uma nova rota de exportação de pedidos. O acesso depende do cliente autenticado, a resposta contém dados pessoais e o arquivo passa por um bucket. Uma única revisão pode acompanhar a autorização na API, os campos exportados, a biblioteca que gera o arquivo, as permissões do bucket e a retenção dos dados. Cada especialista usa o contexto já registrado pelos demais.
 
-[Plugin 1.1.0 em ZIP](dist/lauren-security-intelligence-1.1.0.zip) · [SHA-256](dist/lauren-security-intelligence-1.1.0.zip.sha256) · [Histórico de versões](CHANGELOG.md)
+[Plugin 1.1.1 em ZIP](dist/lauren-security-intelligence-1.1.1.zip) · [SHA-256](dist/lauren-security-intelligence-1.1.1.zip.sha256) · [Histórico de versões](CHANGELOG.md)
 
 [Catálogo no Skills.sh](https://skills.sh/mourapessoa/security-audit-lauren) · [secure-code](https://skills.sh/mourapessoa/security-audit-lauren/secure-code) · [security-audit](https://skills.sh/mourapessoa/security-audit-lauren/security-audit)
 
@@ -25,19 +25,21 @@ Para usar as duas Skills no Codex, siga a [instalação rápida](#instalação-r
 
 ### Ambiente exclusivo Go
 
-Baixe [Lauren para Linux x86-64](dist/lauren-go-1.1.0-linux-amd64.zip) e confira o [SHA-256](dist/lauren-go-1.1.0-linux-amd64.zip.sha256). Extraia fora do projeto, execute `./lauren demo` e use a pasta `security-audit` incluída no pacote. A ferramenta roda sem Python, Node.js ou instalação de dependências no projeto. Também há [fontes para compilar offline](dist/lauren-go-1.1.0-source.zip).
+Baixe [Lauren para Linux x86-64](dist/lauren-go-1.1.1-linux-amd64.zip) e confira o [SHA-256](dist/lauren-go-1.1.1-linux-amd64.zip.sha256). Extraia fora do projeto, execute `./lauren demo` e use a pasta `security-audit` incluída no pacote. A ferramenta roda sem Python, Node.js ou instalação de dependências no projeto. Também há [fontes para compilar offline](dist/lauren-go-1.1.1-source.zip).
 
 > $security-audit Use o motor Go com política go-only. Revise na fixture autorizada se um erro de commit chega ao chamador. Preserve o projeto e registre as limitações.
 
 O modo Go conduz o checklist, entrega tarefas ao revisor, registra evidências, retoma o estado e acompanha o reteste. [Instalação, diferenças entre os modos e limites](docs/go.md).
 
+[Cobertura dos testes Go](RESULTADOS.md#cobertura-go-na-versão-111) na versão 1.1.1 — 900 de 900 instruções do pacote principal e 1 de 1 da CLI. O GitHub Actions verifica a contagem a cada alteração.
+
 ### Instalação das duas Skills pela CLI
 
-No projeto em que deseja usar as Skills, confira a origem e instale só o que precisar. Use Git, Node.js 22.20+ e npm com `npx`. O exemplo copia as duas Skills da versão [v1.1.0](https://github.com/mourapessoa/Security-Audit-Lauren/tree/v1.1.0) para o projeto atual.
+No projeto em que deseja usar as Skills, confira a origem e instale só o que precisar. Use Git, Node.js 22.20+ e npm com `npx`. O exemplo copia as duas Skills da versão [v1.1.1](https://github.com/mourapessoa/Security-Audit-Lauren/tree/v1.1.1) para o projeto atual.
 
 ```sh
 npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren --list
-npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.1.0 --skill security-audit --skill secure-code --agent codex --project --copy
+npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.1.1 --skill security-audit --skill secure-code --agent codex --project --copy
 ```
 
 Depois, peça `$security-audit Revise apenas as mudanças deste PR. Verifique o isolamento por cliente e indique o que não conseguiu comprovar.` Para aplicar os critérios antes de editar, use `$secure-code`. Consulte o [guia de instalação](docs/installation.md) para escolher outra versão, instalar manualmente ou usar outro agente.

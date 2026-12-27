@@ -6,8 +6,8 @@ A revisão usa um supervisor local e o agente que já atende ao desenvolvedor. V
 
 | Ambiente | Entrega | Verificação |
 | --- | --- | --- |
-| Linux x86-64 sem toolchain | [Executável e SKILL.md](../dist/lauren-go-1.1.0-linux-amd64.zip) | [SHA-256](../dist/lauren-go-1.1.0-linux-amd64.zip.sha256) |
-| Compilação controlada, Go 1.25+ em Linux | [Fontes Go, testes e catálogos](../dist/lauren-go-1.1.0-source.zip) | [SHA-256](../dist/lauren-go-1.1.0-source.zip.sha256) |
+| Linux x86-64 sem toolchain | [Executável e SKILL.md](../dist/lauren-go-1.1.1-linux-amd64.zip) | [SHA-256](../dist/lauren-go-1.1.1-linux-amd64.zip.sha256) |
+| Compilação controlada, Go 1.25+ em Linux | [Fontes Go, testes e catálogos](../dist/lauren-go-1.1.1-source.zip) | [SHA-256](../dist/lauren-go-1.1.1-source.zip.sha256) |
 
 Baixe a versão e o checksum em uma estação autorizada. Compare com uma cópia de confiança, verifique a integridade e extraia para uma pasta privada. Para a versão pronta, o executável é `lauren` e a entrada é `security-audit/SKILL.md`. A extração pode exigir restaurar a permissão de execução. Guarde a pasta da Skill no diretório de Skills do usuário fora do repositório, como `$HOME/.agents/skills/security-audit/`, se o host permitir. Evite duas cópias ativas de mesmo nome. Configure o caminho aprovado do binário para o agente.
 

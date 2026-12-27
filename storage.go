@@ -105,6 +105,8 @@ type envelope struct {
 	Data   json.RawMessage `json:"data"`
 }
 
+// The on-disk version changes only when the checkpoint format changes.
+const stateVersion = "1.1.0"
 const maxStore = 64 << 20
 
 func canonical(dir string) string {
@@ -126,17 +128,20 @@ func own(info os.FileInfo, mode os.FileMode) {
 		"Use um diretório privado 0700 e arquivos regulares 0600.")
 }
 
-func transact(op, project, state, id string, raw []byte) (result any, err error) {
-	defer func() {
-		if v := recover(); v != nil {
-			r, ok := v.(refusal)
-			if !ok {
-				panic(v)
-			}
-			result = nil
-			err = fmt.Errorf("%s", r)
+// Only explicit validation failures are safe to report to the operator.
+func recoverRefusal(result *any, err *error) {
+	if v := recover(); v != nil {
+		r, ok := v.(refusal)
+		if !ok {
+			panic(v)
 		}
-	}()
+		*result = nil
+		*err = fmt.Errorf("%s", r)
+	}
+}
+
+func transact(op, project, state, id string, raw []byte) (result any, err error) {
+	defer recoverRefusal(&result, &err)
 	require(project != "" && state != "", "Informe --project, --state e --audit.")
 	short(id)
 	validateJSON(raw)
@@ -169,7 +174,7 @@ func transact(op, project, state, id string, raw []byte) (result any, err error)
 	}
 	key := hash([]byte(project + "\x00" + id))
 	file := filepath.Join(state, key+".lauren.json")
-	a := &audit{ID: id, Key: key, State: "open", Phase: "ASSESSMENT", Version: version}
+	a := &audit{ID: id, Key: key, State: "open", Phase: "ASSESSMENT", Version: stateVersion}
 	info, e := os.Lstat(file)
 	if op == "init" {
 		require(os.IsNotExist(e), "Auditoria já existe ou está indisponível.")
@@ -182,7 +187,7 @@ func transact(op, project, state, id string, raw []byte) (result any, err error)
 		env := decode[envelope](body)
 		require(hash(env.Data) == env.Digest, "Integridade do estado inválida.")
 		a = decode[*audit](env.Data)
-		require(a != nil && a.Key == key && a.ID == id && a.Version == version, "Projeto, auditoria ou versão incompatível.")
+		require(a != nil && a.Key == key && a.ID == id && a.Version == stateVersion, "Projeto, auditoria ou versão incompatível.")
 	}
 	before := len(a.History)
 	result = a.execute(project, op, raw)

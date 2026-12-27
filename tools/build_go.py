@@ -26,7 +26,9 @@ def go(*args, cwd=ROOT):
 
 def sources():
     package = json.loads(go("list", "-json", "."))
-    files = ["go.mod", "cmd/lauren/main.go", *package["GoFiles"], *package["TestGoFiles"], *package["EmbedFiles"]]
+    files = ["go.mod", *package["GoFiles"], *package["TestGoFiles"], *package["EmbedFiles"]]
+    cli = json.loads(go("list", "-json", "./cmd/lauren"))
+    files.extend("cmd/lauren/" + name for name in cli["GoFiles"] + cli["TestGoFiles"])
     require(all(f.endswith((".go", ".mod", ".json", ".md")) for f in files), "Unexpected Go source")
     return {name: (ROOT / name).read_bytes() for name in files}
 

@@ -1,5 +1,26 @@
 # Resultados de laboratório
 
+## Cobertura Go na versão 1.1.1
+
+A suíte de 27 testes de nível superior foi executada em Linux x86-64 com Go 1.26.12, inclusive a partir do ZIP de fontes. Cada contagem representa as instruções executadas sobre o total instrumentado por `go test`.
+
+| Pacote | v1.1.0 | v1.1.1 |
+| --- | ---: | ---: |
+| Principal | 804/898 (89,5%) | 900/900 (100%) |
+| `cmd/lauren` | 0/1 (0%) | 1/1 (100%) |
+| Total | 804/899 (89,4%) | 901/901 (100%) |
+
+Os testes exercitam decisões sobre evidências, revisão de etapas, deduplicação de achados, revalidação, erros de armazenamento, catálogos incompletos e a saída do programa. Uma tarefa iniciada no binário 1.1.0 foi retomada no 1.1.1 com o mesmo identificador. A contagem mudou ao separar a leitura dos catálogos e a criação do laboratório para testar falhas de forma isolada.
+
+Para reproduzir, execute na raiz do projeto ou na raiz do arquivo de fontes extraído.
+
+```sh
+go test -count=1 -covermode=atomic -coverprofile=coverage.out ./...
+go tool cover -func=coverage.out
+```
+
+O [fluxo de validação Go](.github/workflows/validate-go.yml) falha quando há uma instrução sem execução ou um perfil vazio. A métrica mede execução das instruções. Combinações de entradas, caminhos condicionais e cobertura de uma auditoria exigem avaliações próprias.
+
 ## O que o FDE consegue demonstrar
 
 A [aplicação de laboratório](.agents/skills/security-audit/tests/lab.py) usa pedidos fictícios em SQLite. A política de referência prevê dois papéis e três vínculos com o pedido. A primeira função de autorização aceita a leitura de um pedido de outra organização pelo gerente. O motor registrou essa diferença em `manager/read/other-tenant` e seguiu para o próximo item. O [teste de ponta a ponta](.agents/skills/security-audit/tests/test_engine.py) interrompe e retoma a revisão, exige autorização para a mudança simulada e repete a comparação com a função corrigida.

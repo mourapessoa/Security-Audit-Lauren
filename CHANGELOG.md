@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+- Extend Go tests across the supervisor and CLI. Exercise catalog errors, state recovery, organizational evidence, review limits, linked findings and remediation.
+- Check statement coverage for every Go package in CI and include the CLI tests in the offline source archive.
+- Preserve the 1.1.0 checkpoint format across this patch.
+
 ## 1.1.0
 
 - Add a standalone Go supervisor, a Go-only Skill and an offline source distribution for Linux. Keep all state outside the reviewed repository.

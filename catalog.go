@@ -57,19 +57,21 @@ type catalog struct {
 	Topics   map[string]map[string]topic
 }
 
-func read(name string) string {
-	b, err := fs.ReadFile(bundle, base+name)
+func read(name string) string { return reference(bundle, name) }
+
+func reference(source fs.FS, name string) string {
+	b, err := fs.ReadFile(source, base+name)
 	if err != nil {
 		panic("missing embedded reference")
 	}
 	return string(b)
 }
 
-var rules = loadCatalog()
+var rules = loadCatalog(bundle)
 
-func loadCatalog() catalog {
+func loadCatalog(source fs.FS) catalog {
 	c := catalog{Controls: map[string]control{}, Topics: map[string]map[string]topic{}}
-	if json.Unmarshal([]byte(read("references/runtime.json")), &c.policy) != nil {
+	if json.Unmarshal([]byte(reference(source, "references/runtime.json")), &c.policy) != nil {
 		panic("invalid runtime policy")
 	}
 	add := func(v control) {
@@ -80,7 +82,7 @@ func loadCatalog() catalog {
 		c.Controls[v.Check] = v
 	}
 	for _, doc := range []string{"vulnerability-checklist", "organizational-security", "distributed-security"} {
-		for _, row := range table(doc + ".md") {
+		for _, row := range table(source, doc+".md") {
 			key := row[0]
 			worker := c.Overrides[key]
 			if worker == "" {
@@ -96,7 +98,7 @@ func loadCatalog() catalog {
 	}{
 		{"checklist-bigtry.md", "bigtry", 300}, {"big-checklistTry-down.md", "bigtry-down", 100},
 	} {
-		matches := pattern.FindAllStringSubmatch(read("references/"+group.file), -1)
+		matches := pattern.FindAllStringSubmatch(reference(source, "references/"+group.file), -1)
 		if len(matches) != group.count {
 			panic("incomplete catalog")
 		}
@@ -109,7 +111,7 @@ func loadCatalog() catalog {
 	}
 	for name, a := range c.Languages {
 		c.Topics[name] = map[string]topic{}
-		for _, r := range table(a.Reference) {
+		for _, r := range table(source, a.Reference) {
 			if domain(r[0]) == name {
 				c.Topics[name][r[0]] = topic{r[1], r[2]}
 			}
@@ -117,8 +119,8 @@ func loadCatalog() catalog {
 	}
 	return c
 }
-func table(doc string) (rows [][]string) {
-	for _, line := range strings.Split(read("references/"+doc), "\n") {
+func table(source fs.FS, doc string) (rows [][]string) {
+	for _, line := range strings.Split(reference(source, "references/"+doc), "\n") {
 		if !strings.HasPrefix(line, "| \x60") {
 			continue
 		}

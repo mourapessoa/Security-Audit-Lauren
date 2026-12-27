@@ -6,23 +6,25 @@ Two Agent Skills for developers and Forward Deployed Engineers (FDEs) who build 
 
 Consider an order export. A button, an API authorization rule and an object storage policy all affect who can download it. Lauren helps a reviewer connect those decisions, mark missing evidence and keep the initial review separate from remediation.
 
-[Download the portable plugin](dist/lauren-security-intelligence-1.1.0.zip) · [SHA-256](dist/lauren-security-intelligence-1.1.0.zip.sha256) · [Changelog](CHANGELOG.md)
+[Download the portable plugin](dist/lauren-security-intelligence-1.1.1.zip) · [SHA-256](dist/lauren-security-intelligence-1.1.1.zip.sha256) · [Changelog](CHANGELOG.md)
 
 [Skills.sh catalog](https://skills.sh/mourapessoa/security-audit-lauren) · [secure-code](https://skills.sh/mourapessoa/security-audit-lauren/secure-code) · [security-audit](https://skills.sh/mourapessoa/security-audit-lauren/security-audit)
 
 ## Go-only environments
 
-[Linux x86-64 binary and Skill](dist/lauren-go-1.1.0-linux-amd64.zip) · [SHA-256](dist/lauren-go-1.1.0-linux-amd64.zip.sha256) · [Offline Go source](dist/lauren-go-1.1.0-source.zip) · [Go guide](docs/go.md)
+[Linux x86-64 binary and Skill](dist/lauren-go-1.1.1-linux-amd64.zip) · [SHA-256](dist/lauren-go-1.1.1-linux-amd64.zip.sha256) · [Offline Go source](dist/lauren-go-1.1.1-source.zip) · [Go guide](docs/go.md)
 
 Extract outside the customer repository. Run `./lauren demo`, then read `./lauren skill`. The executable works without Python, Node.js, a Go toolchain or an external service. For a source build, use Go 1.25+ and `CGO_ENABLED=0 go build -o lauren ./cmd/lauren` from the separate source archive. The portable supervisor uses the shared catalog, routes reviews, records evidence and tracks retests in a private JSON file. Choose one runtime per audit. Advanced simulations, external tool adapters and scenario analysis remain in the Python edition.
 
+[Go test coverage](RESULTADOS.md) for 1.1.1 reached 900 of 900 statements in the main package and 1 of 1 in the CLI. CI checks for uncovered statements in both packages.
+
 ## Install for Codex
 
-Use Git, Node.js 22.20+ and npm. Run from the project where you want to install both skills from [v1.1.0](https://github.com/mourapessoa/Security-Audit-Lauren/tree/v1.1.0). Inspect the source and review the proposed installation scope before confirming.
+Use Git, Node.js 22.20+ and npm. Run from the project where you want to install both skills from [v1.1.1](https://github.com/mourapessoa/Security-Audit-Lauren/tree/v1.1.1). Inspect the source and review the proposed installation scope before confirming.
 
 ```sh
 npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren --list
-npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.1.0 --skill security-audit --skill secure-code --agent codex --project --copy
+npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.1.1 --skill security-audit --skill secure-code --agent codex --project --copy
 ```
 
 You can also [copy a single skill](docs/installation.md) without Node.js. The optional full audit engine runs on Linux with Python 3.10+ and SQLite. Its built-in messages, reference guides and report headings are in Portuguese. Ask the agent to deliver its summary in English.

@@ -11,12 +11,17 @@ import (
 func finalize(commitOK, propagate bool) bool {
 	return !propagate || commitOK
 }
-func demo() (output any, err error) {
+
+func demo() (any, error) {
 	dir, err := os.MkdirTemp("", "lauren-demo-")
 	if err != nil {
 		return nil, fmt.Errorf("Sem área temporária.")
 	}
 	defer os.RemoveAll(dir)
+	return runDemo(dir)
+}
+
+func runDemo(dir string) (output any, err error) {
 	project, state := filepath.Join(dir, "project"), filepath.Join(dir, "state")
 	if os.Mkdir(project, 0700) != nil || os.WriteFile(filepath.Join(project, "go.mod"), []byte("module example.invalid/demo\ngo 1.25\n"), 0600) != nil {
 		return nil, fmt.Errorf("Falha na fixture.")

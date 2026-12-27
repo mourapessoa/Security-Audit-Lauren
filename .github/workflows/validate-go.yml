@@ -27,12 +27,26 @@ jobs:
           tar -xzf go-sdk.tgz
           echo "$RUNNER_TEMP/go/bin" >> "$GITHUB_PATH"
           echo "GOROOT=$RUNNER_TEMP/go" >> "$GITHUB_ENV"
-      - name: Check Go, concurrent planning and both distributions
+      - name: Check Go, concurrent planning and statement coverage
         run: |
           test -z "$(gofmt -l *.go cmd/lauren/*.go)"
           go vet ./...
-          go test -race -count=1 ./...
-          python3 -B tools/build_go.py --check
+          profile="$RUNNER_TEMP/go-coverage.out"
+          go test -race -count=1 -covermode=atomic -coverprofile="$profile" ./...
+          go tool cover -func="$profile"
+          # Check raw statement counts so even a rounded 100.0% cannot hide a missed block.
+          awk '
+            NR == 1 { if ($1 != "mode:") exit 1; next }
+            NF != 3 || $2 !~ /^[0-9]+$/ || $3 !~ /^[0-9]+$/ { exit 1 }
+            { total += $2 }
+            $2 > 0 && $3 == 0 { print "Uncovered:", $1; missed += $2 }
+            END {
+              printf "%d/%d statements covered\n", total - missed, total
+              if (!total || missed) exit 1
+            }
+          ' "$profile"
+      - name: Rebuild and check Go distributions
+        run: python3 -B tools/build_go.py --check
       - name: Run the rebuilt lab in a container with no other executables
         run: |
           CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/lauren" ./cmd/lauren

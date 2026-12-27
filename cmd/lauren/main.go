@@ -2,8 +2,11 @@
 package main
 
 import (
-	lauren "github.com/mourapessoa/Security-Audit-Lauren"
 	"os"
+
+	lauren "github.com/mourapessoa/Security-Audit-Lauren"
 )
 
-func main() { os.Exit(lauren.Run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr)) }
+var exitProcess = os.Exit
+
+func main() { exitProcess(lauren.Run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr)) }
