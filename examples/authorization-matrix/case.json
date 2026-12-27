@@ -1,0 +1,41 @@
+{
+  "check": "api.object",
+  "sample": {
+    "roles": [
+      "member",
+      "manager"
+    ],
+    "actions": [
+      "read"
+    ],
+    "policy": {
+      "member/read/owner": true,
+      "member/read/same-tenant": false,
+      "member/read/other-tenant": false,
+      "manager/read/owner": true,
+      "manager/read/same-tenant": true,
+      "manager/read/other-tenant": false
+    },
+    "observed": {
+      "member/read/owner": true,
+      "member/read/same-tenant": false,
+      "member/read/other-tenant": false,
+      "manager/read/owner": true,
+      "manager/read/same-tenant": true,
+      "manager/read/other-tenant": true
+    }
+  },
+  "corrected": {
+    "observed": {
+      "member/read/owner": true,
+      "member/read/same-tenant": false,
+      "member/read/other-tenant": false,
+      "manager/read/owner": true,
+      "manager/read/same-tenant": true,
+      "manager/read/other-tenant": false
+    }
+  },
+  "expected": [
+    "manager/read/other-tenant"
+  ]
+}

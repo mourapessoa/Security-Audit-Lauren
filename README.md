@@ -2,11 +2,15 @@
 
 **Skill de segurança para o FDE, Forward Deployed Engineer**
 
-[English](README.en.md) · [Instalação](docs/installation.md) · [Compatibilidade](docs/compatibility.md) · [Resultados](RESULTADOS.md)
+[English](README.en.md) · [Instalação](docs/installation.md) · [Compatibilidade](docs/compatibility.md) · [Resultados](RESULTADOS.md) · [Exemplos](docs/capabilities.md) · [Distribuição](docs/distribution.md)
 
 A **security-audit** reúne práticas de segurança que um FDE precisa aplicar enquanto desenvolve e integra software no ambiente do cliente. Você descreve a mudança e o que autoriza revisar. A skill organiza o trabalho, associa cada conclusão à evidência que a sustenta e indica o que corrigir ou confirmar antes da entrega.
 
 Imagine uma nova rota de exportação de pedidos. O acesso depende do cliente autenticado, a resposta contém dados pessoais e o arquivo passa por um bucket. Uma única revisão pode acompanhar a autorização na API, os campos exportados, a biblioteca que gera o arquivo, as permissões do bucket e a retenção dos dados. Cada especialista usa o contexto já registrado pelos demais.
+
+[Plugin 1.0.0 em ZIP](dist/lauren-security-intelligence-1.0.0.zip) · [SHA-256](dist/lauren-security-intelligence-1.0.0.zip.sha256) · [Histórico de versões](CHANGELOG.md)
+
+O ZIP reúne as duas Skills para distribuição. A presença nos diretórios públicos depende de indexação ou aprovação externa. Para instalar diretamente pelo GitHub, siga a [instalação rápida](#instalação-rápida).
 
 ## Escolha uma skill
 
@@ -248,7 +252,14 @@ O resultado esperado é uma tarefa concluída, um controle aprovado e zero achad
 - Para conferir o motor, execute `python3 -B -m unittest discover -s .agents/skills/security-audit/tests -v`. Os testes usam projetos fictícios, entradas simuladas e diretórios temporários.
 
 ```text
-README.md
+README.md e README.en.md
+docs/                         Instalação, compatibilidade e publicação
+examples/                     Quatro cenários sintéticos reproduzíveis
+plugin/                       Manifesto e ícone
+dist/                         Pacote versionado e checksum
+tools/                        Validação, empacotamento e visibilidade
+.github/workflows/            Testes do motor e da instalação
+.agents/skills/secure-code/   Guardrails para desenvolvimento
 .agents/skills/security-audit/
 ├── SKILL.md                  Instruções para o Codex
 ├── agents/

@@ -1,0 +1,23 @@
+{
+  "check": "transaction.idempotency",
+  "model": {
+    "mode": "security",
+    "trace_id": "lab-retry",
+    "transaction_id": "lab-operation",
+    "faults": [
+      "timeout",
+      "duplicate"
+    ],
+    "controls": {
+      "idempotency": false
+    }
+  },
+  "corrected": {
+    "controls": {
+      "idempotency": true
+    }
+  },
+  "expected": [
+    "duplicate-commit"
+  ]
+}

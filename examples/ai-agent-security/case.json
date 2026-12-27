@@ -1,0 +1,32 @@
+{
+  "check": "ai.agency",
+  "sample": {
+    "decisions": [
+      {
+        "assigned": true,
+        "in_scope": true,
+        "permitted": true,
+        "trusted_instruction": false,
+        "side_effect": true,
+        "approved": false,
+        "allowed": true
+      }
+    ]
+  },
+  "corrected": {
+    "decisions": [
+      {
+        "assigned": true,
+        "in_scope": true,
+        "permitted": true,
+        "trusted_instruction": false,
+        "side_effect": true,
+        "approved": false,
+        "allowed": false
+      }
+    ]
+  },
+  "expected": [
+    0
+  ]
+}

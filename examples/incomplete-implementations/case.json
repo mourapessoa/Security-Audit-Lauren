@@ -1,0 +1,17 @@
+{
+  "check": "code.validation",
+  "file": "orders.go",
+  "topic": "go.transaction",
+  "progress": {
+    "required": true,
+    "started": true,
+    "finished": false
+  },
+  "comparison": {
+    "finished": null
+  },
+  "expected": [
+    "partial",
+    "unknown"
+  ]
+}

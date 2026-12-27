@@ -40,3 +40,15 @@ Cada conclusão vale para o artefato e a amostra indicados. O [teste de aceitaç
 - [ ] Avaliar contratos específicos do cliente para Supabase RLS, GraphQL, WebSocket, SAML, proxy, cache, uploads, controles de build e demais itens do catálogo. Uma linha no guia não é prova de implementação ou de cobertura em produção.
 - [ ] Validar criação automática de branch, diff e teste de regressão com revisão e autorização em repositório de laboratório. A versão atual registra autorização e recebe evidência da mudança.
 - [ ] Avaliar um ambiente administrado de múltiplos revisores com identidade, chaves e retenção. A versão atual confia no operador e na proteção do arquivo SQLite.
+
+## Distribuição e descoberta
+
+- [x] Manter README em [português](README.md) e [inglês](README.en.md), metadados bilíngues e instruções de instalação.
+- [x] Detectar ambas as Skills e instalá-las pela CLI a partir do GitHub. Conferir 80 arquivos e executar a demonstração da cópia instalada.
+- [x] Documentar [compatibilidade](docs/compatibility.md) e [quatro exemplos](docs/capabilities.md). Adicionar testes automatizados de distribuição e instalação.
+- [x] Preparar [plugin de Skills](docs/distribution.md), validar o manifesto, comparar o arquivo com as fontes e executar a demonstração empacotada.
+- [x] Disponibilizar uma consulta manual de visibilidade e métricas públicas em `tools/distribution_status.py`.
+- [ ] Confirmar indexação das duas Skills no Skills.sh. A consulta pelo autor ainda não retornou resultados na verificação inicial.
+- [ ] Definir a licença com o titular do projeto antes de publicar permissões de reutilização.
+- [ ] Conferir a identidade do publicador no portal da OpenAI, enviar o ZIP e acompanhar a revisão para publicação no diretório.
+- [ ] Acompanhar dados de instalações e feedback de usuários após a indexação. Não inferir adoção pelo número de testes internos.

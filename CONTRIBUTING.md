@@ -1,0 +1,30 @@
+# Contributing to Lauren
+
+Keep the two canonical skill directories in `.agents/skills`. Write narrow changes with a synthetic example and the expected result. Give each control a stable identifier, its scope and a reason to review it. Use the [security policy](SECURITY.md) for sensitive reports.
+
+## Local validation
+
+Run the following from a fresh checkout on Linux with Python 3.10+, SQLite, Git and Bash. The example and engine tests use isolated temporary directories.
+
+```bash
+python3 -B examples/run.py
+python3 -B -m unittest discover -s .agents/skills/security-audit/tests -v
+python3 -B tools/validate_distribution.py
+```
+
+The separate installation test requires Node.js 22.20+, npm, `diff` and registry access for the pinned skills CLI.
+
+```bash
+bash tools/test-installation.sh
+```
+
+The test installs from the current checkout into a clean directory. CLI telemetry is disabled during synthetic installation tests. The comparison includes every file under `.agents/skills`. Use a clean tree without caches or unrelated skills.
+
+## Updating the distribution
+
+1. Review the content, relative links and safety boundaries of both skills. Keep the English and Portuguese entry points consistent.
+2. Stage new skill files before packaging. The builder takes the file list from Git and reads those files from the working tree. Check the diff before publishing.
+3. For a new release, increment `plugin/plugin.json`, update the release links and add a changelog entry. Run `python3 -B tools/build_plugin.py` and inspect the resulting ZIP and checksum. Remove obsolete generated files only when intentionally retiring that version from the current tree.
+4. Repeat all validations and confirm that the release tag identifies the same tested commit. Treat published tags as immutable.
+
+The builder includes the plugin manifest, the icon and the two reviewed skill trees. The [distribution guide](docs/distribution.md) explains public listing, validation and the boundary between a Git tag and a directory submission.

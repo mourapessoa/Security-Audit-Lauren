@@ -95,3 +95,9 @@ A tabela mostra uma execução em um host Linux. Os percentis consideram a fila 
 - C mede 10.000 unidades internas de uma simulação. Não extrapole para 10.000 tarefas completas do Planner, auditorias simultâneas, chamadas externas ou capacidade de produção.
 
 Consulte as [pendências de implementação](CHECKLIST.md) e o [contrato do simulador](.agents/skills/security-audit/references/scale.md).
+
+## Distribuição 1.0.0
+
+A CLI `skills@1.12.2` em Node.js 22.23.5 listou `security-audit` e `secure-code` a partir do GitHub. A instalação em um projeto temporário com destino Codex preservou os 80 arquivos das duas Skills. O laboratório da cópia instalada devolveu cinco verificações, sete evidências e o tratamento `VERIFIED`. O teste do instalador local repete a cópia com telemetria desativada.
+
+Os quatro [exemplos](docs/capabilities.md) confirmaram a divergência entre tenants, a redução de três confirmações para uma na simulação de entrega duplicada, a recusa de uma decisão indevida de agente e a diferença entre etapa parcial e conclusão desconhecida. O teste de pacote compara os bytes do ZIP e executa a demonstração extraída. São verificações de formato e execução local. A seleção espontânea por outros modelos, a indexação e a aprovação em diretórios dependem de avaliações separadas.

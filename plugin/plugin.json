@@ -1,0 +1,43 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "lauren-security-intelligence",
+  "version": "1.0.0",
+  "description": "Secure coding guardrails and evidence-based AppSec reviews for developers and Forward Deployed Engineers.",
+  "author": {
+    "name": "mourapessoa",
+    "url": "https://github.com/mourapessoa"
+  },
+  "homepage": "https://github.com/mourapessoa/Security-Audit-Lauren#readme",
+  "repository": "https://github.com/mourapessoa/Security-Audit-Lauren",
+  "keywords": [
+    "application-security",
+    "security-audit",
+    "secure-coding",
+    "authorization",
+    "multi-tenant",
+    "ai-security",
+    "distributed-systems",
+    "appsec"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Lauren Security Intelligence",
+        "shortDescription": "Review code and verify fixes",
+        "longDescription": "Review an authorized change, connect observations across application layers and track findings through remediation. Use Secure Code before editing authentication, data or API boundaries. Use Security Audit to compare role and tenant permissions, review business rules, inspect incomplete operations and document evidence gaps. Includes synthetic examples. The optional persistent workflow requires Linux, Python 3.10+ and SQLite. The bundled engine does not send requests to live targets. The guides and built-in reports are in Portuguese. Ask the agent for an English summary.",
+        "developerName": "mourapessoa",
+        "category": "Developer Tools",
+        "websiteURL": "https://github.com/mourapessoa/Security-Audit-Lauren#readme",
+        "supportURL": "https://github.com/mourapessoa/Security-Audit-Lauren/issues",
+        "brandColor": "#007565",
+        "logo": "./assets/lauren.svg",
+        "composerIcon": "./assets/lauren.svg",
+        "defaultPrompt": [
+          "Review the supplied API contract for missing tenant ownership checks. Use only the provided material.",
+          "Check my proposed webhook change against secure coding practices before I edit it.",
+          "Summarize which findings have been verified and which still need evidence."
+        ]
+      }
+    }
+  }
+}
