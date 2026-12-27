@@ -41,4 +41,4 @@ jobs:
           cp lauren context/empty/
           printf 'FROM scratch\nCOPY empty/ /\nENTRYPOINT ["/lauren"]\n' > context/Dockerfile
           docker build --network none -t lauren-lab context
-          docker run --rm --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=32m --cap-drop ALL --user 65534:65534 lauren-lab demo
+          docker run --rm --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=32m,uid=65534,gid=65534,mode=0700 --cap-drop ALL --user 65534:65534 lauren-lab demo
