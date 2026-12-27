@@ -4,22 +4,86 @@ A **security-audit** reúne práticas de segurança que um FDE precisa aplicar e
 
 Imagine uma nova rota de exportação de pedidos. O acesso depende do cliente autenticado, a resposta contém dados pessoais e o arquivo passa por um bucket. Uma única revisão pode acompanhar a autorização na API, os campos exportados, a biblioteca que gera o arquivo, as permissões do bucket e a retenção dos dados. Cada especialista usa o contexto já registrado pelos demais.
 
-## Comece com a prevenção
+## Escolha uma skill
 
-Use [secure-code](.agents/skills/secure-code/SKILL.md) antes de alterar código sensível em Supabase, Next.js, Node, React, Python, Go e PHP. Abra o repositório no Codex e peça uma revisão delimitada.
+| Se você está… | Invoque | Resultado |
+| --- | --- | --- |
+| Escrevendo ou alterando uma funcionalidade | [`$secure-code`](.agents/skills/secure-code/SKILL.md) | Guardrails para autenticação, dados, pagamentos, IA e implantação antes do PR. |
+| Revisando uma entrega ou revalidando correções | [`$security-audit`](.agents/skills/security-audit/SKILL.md) | Checklist executável, evidências, correlação, relatórios e reteste. |
+
+[Plano de verificação e pendências](CHECKLIST.md)
+
+## Comece aqui
+
+1. Coloque a pasta [security-audit](.agents/skills/security-audit/) em `.agents/skills/` na raiz do projeto que você desenvolve. Se já estiver usando este repositório, a pasta está no lugar certo.
+2. Abra o projeto no Codex. Digite `$security-audit` e descreva a mudança, os arquivos autorizados, o ambiente e as restrições.
+3. Para manter histórico entre sessões, indique uma pasta privada de estado fora do projeto. O motor requer Python 3.10+ com SQLite em Linux. O exemplo executável abaixo funciona também em um terminal sem modelo de IA.
 
 ```text
-$secure-code Revise a mudança de autorização da API de pedidos antes do PR.
-Confira papéis, propriedade e isolamento por organização com dados sintéticos.
+$security-audit Revise a exportação de pedidos antes do PR. Autorizo somente
+a leitura de src/export.py, api/openapi.yaml, requirements.txt e infra/bucket.tf.
+Verifique isolamento por cliente, minimização de dados, dependências e acesso
+ao bucket. Use apenas exemplos fictícios. Guarde a memória em um diretório
+privado fora do projeto. Entregue os dois relatórios e aguarde antes de corrigir.
 ```
 
-- [Guardrails e exemplos de implementação](.agents/skills/secure-code/references/vectors.md)
-- [Como revisar uma mudança com evidências](.agents/skills/secure-code/references/code-review-playbook.md)
-- [Modelo de relatório](.agents/skills/secure-code/references/audit-report-template.md)
+Troque os caminhos pelos arquivos da sua mudança. Para uma revisão curta, limite o pedido a um controle e um componente. Em um projeto com mais de um cliente, reserve um diretório de estado por cliente e ambiente.
 
-## Arquitetura do Security Intelligence Engine
+### O que você recebe
 
-O desenho descreve o fluxo previsto para a skill de auditoria. A primeira entrega contém a skill de prevenção e revisão de código. O motor de auditoria, a demonstração e os testes seguem em validação.
+| Durante a entrega | O que conferir |
+| --- | --- |
+| Planejamento | Objetivo, lista de ativos, arquivos permitidos, controles, prioridades e lacunas. |
+| Revisão técnica | Por que cada tarefa existe, quem a recebeu, quais evidências foram observadas e quais conclusões ainda dependem de confirmação. |
+| Relatório executivo | Quantos riscos permanecem abertos, quais são os ativos afetados, cobertura e distribuição por severidade. |
+| Relatório técnico | Localização, impacto, evidência, ferramenta, recomendação, histórico e resultado dos retestes. |
+
+**Exemplo fictício.** A política do bucket exige acesso restrito, mas o plano de infraestrutura consultado omite a política efetiva. O Worker de Cloud registra a lacuna como “Necessita validação”. A equipe pode fornecer uma exportação sanitizada da política e solicitar uma nova verificação. A falta de um arquivo, por si só, não confirma exposição pública.
+
+Para acompanhar a execução, peça “mostre a cobertura por ativo e as pendências”. Para retomar, informe o projeto, a pasta de estado e o ID da auditoria. Após uma correção, peça “revalide apenas o achado de ID informado usando a revisão corrigida”. O histórico anterior fica disponível para comparação.
+
+## Práticas reunidas
+
+| Parte da entrega | Controles cobertos |
+| --- | --- |
+| Código e frontend | Autenticação, sessões, injeções, navegador, segredos, consultas e isolamento de dados. |
+| APIs e regras de negócio | Permissões por objeto, função e campo, webhooks, pagamentos, limites, idempotência e replay. |
+| Cadeia de fornecimento | Lockfiles, dependências transitivas, versões, avisos de segurança e correções disponíveis. |
+| Implantação e operação | IAM, cloud, containers, Kubernetes, redes, inventários autorizados, backups e observabilidade. |
+| Privacidade e aplicações especializadas | LGPD, mobile, IoT, aplicações com IA, RAG e permissões de agentes. |
+
+A primeira revisão é estática e preserva os arquivos do projeto. OSINT, rede e pentest entram pela análise de inventários e relatórios autorizados já disponíveis. O motor não envia tráfego ao alvo. Aplique correções somente após autorização específica e revalide cada achado. Consulte o [checklist por controle](.agents/skills/security-audit/references/vulnerability-checklist.md).
+
+## Cinco verificações prioritárias
+
+A operação `verify` compara decisões e invariantes sobre amostras fornecidas. Os [testes de aceitação](.agents/skills/security-audit/tests/test_engine.py) exercitam estes casos.
+
+| Prioridade | Exemplo de resultado verificado em laboratório |
+| --- | --- |
+| Authorization Matrix | Seis decisões por papel e vínculo ao pedido. A autorização inicial diverge uma vez. A versão corrigida atende às seis decisões. |
+| Cross-layer Analysis | Um trace atravessa frontend, gateway, API, serviço e banco. A divergência no serviço é distinguida de uma camada ausente. |
+| Business Logic | Detecta divergência de preço, reembolso, saldo e duplicidade de efeitos na fixture. |
+| Distributed Race Conditions | Duas, quatro e oito threads disputam uma unidade em memória. A versão atômica concede apenas uma reserva. |
+| AI Agent Security | Confere permissões, origem de instruções e aprovação de efeitos. A CLI recusa Worker incompatível e adaptador sem permissão. |
+
+## Duas fases com progresso independente
+
+O **Checklist Execution Engine** materializa os controles em formato inspirado em KitSpec. O Planner escolhe uma tarefa por vez ou atribui tarefas independentes até o limite configurado. Durante a avaliação, um achado é gravado com suas evidências e o checklist continua. `assessment-report` preserva a fotografia da fase A. Erros operacionais não viram achados.
+
+Na fase B, `FINDING_REMEDIATION`, cada achado passa por análise, proposta, decisão do operador e reteste. A tentativa inconclusiva preserva o último risco confirmado. Uma correção verificada mantém o registro histórico do teste que falhou. Veja [protocolo da CLI](.agents/skills/security-audit/references/planner-loop.md) e [reteste](.agents/skills/security-audit/references/evidence-management.md).
+
+O **Deep Security Analysis Engine** registra a condição principal em `STANDARD`, acrescenta variações e limites em `DEEP`, o padrão, e pede relações e impacto conjunto em `EXPERT`. O especialista propõe hipóteses com origem e evidência. O Planner prioriza subtestes e evita repetições. A avaliação do conteúdo é supervisionada pelo FDE.
+
+## Unified Security Intelligence
+
+- **Technical Security Assessment** analisa os artefatos autorizados da mudança. [Controles técnicos](.agents/skills/security-audit/references/vulnerability-checklist.md)
+- **Organizational Security Assessment** verifica 15 categorias de IAM a continuidade, distinguindo política, implantação, operação, eficácia e ausência de evidência. Use aliases de funções. [Organizational Security Intelligence](.agents/skills/security-audit/references/organizational-security.md)
+- **Attack Scenario Intelligence** relaciona achados de autorização, back-office, contas, integrações, privacidade, detecção e sistemas distribuídos. Regras de coocorrência produzem cenários teóricos. A revisão de um cenário sustentado exige vínculos observados. A confirmação do efeito conjunto exige prova independente. Os achados são contados uma vez. [Regras de correlação](.agents/skills/security-audit/references/attack-scenarios.md)
+- **Distributed Systems Security Intelligence** modela filas, timeouts, concorrência e falhas parciais com dados sintéticos. O System Behavior Graph projeta relações e traces documentados no mesmo diário. A simulação de escala agrupa operações por segundo virtual. [Contratos distribuídos](.agents/skills/security-audit/references/distributed-security.md) e [limites de escala](.agents/skills/security-audit/references/scale.md)
+
+## Como funciona o Security Intelligence Engine
+
+O objetivo é transformar um pedido de auditoria em um processo coordenado, verificável e reproduzível. A skill orienta o Codex na interpretação do pedido. O código mantém o estado, aplica limites e produz os relatórios. A arquitetura usa como referência conceitual o planejamento central e os dois grafos descritos publicamente pelo [ARTEX](https://github.com/pnw-labs/ARTEX_public).
 
 ```mermaid
 flowchart TD
@@ -36,6 +100,124 @@ flowchart TD
     Evidence -->|Evidências e validações| Graph
     Graph --> Monitor["Observability"]
     Planner -->|Critérios atendidos| Engine
+    State --> Assessment["Avaliação · checklist"]
+    Assessment -->|Relatório inicial| Remediation["Tratamento individual e reteste"]
+    Remediation --> Planner
     Engine --> Monitor
     Monitor --> Reports["Relatórios executivo e técnico"]
 ```
+
+### Os quatro pilares
+
+1. O **Planner** consulta o escopo, as decisões e os controles pendentes. Só ele cria tarefas. A cada retorno, decide entre priorizar outro controle, verificar uma suspeita, aguardar ou encerrar.
+2. Os **Workers** recebem uma atribuição delimitada e os resultados relevantes. O especialista em APIs, por exemplo, pode registrar que o serviço de exportação depende do bucket já autorizado.
+3. **Evidence** exige referências técnicas para os achados, distingue hipóteses de fatos verificados e relaciona os retestes à descoberta original.
+4. O **Dual Graph** associa ativos e relações no Asset Graph a tarefas, evidências e decisões no Exploration Graph. Na próxima rodada, o Planner reavalia a prioridade dos ativos relacionados.
+
+### As nove camadas e seu estágio atual
+
+| Camada | Responsabilidade e implementação | Estado |
+| --- | --- | --- |
+| Intelligence Engine | `engine.py` coordena comandos, transações, consultas e encerramento. | Implementada |
+| Planner | `planner.py` prioriza lacunas, verifica orçamento e deduplica atribuições. | Implementada |
+| Dual Graph | `memory.py` e projeções sobre eventos SQLite persistem relacionamentos e histórico por projeto e auditoria. | Implementada |
+| Workers | `workers.py` seleciona os 21 perfis em `agents/workers/`. O Codex ou um revisor executa a análise especializada. | Parcial |
+| Evidence | `evidence.py` registra evidências, achados, metadados HTTP minimizados e validações. | Implementada |
+| Tool Adapters | `adapters.py` oferece três verificações locais opcionais e isoladas. As demais ferramentas entram por evidência revisada. | Parcial |
+| LLM Providers | `providers.py` troca pacotes JSON com o revisor. O provedor é escolhido fora do motor. | Parcial |
+| State Machine | `state_machine.py` controla pausa, retomada, atribuições e decisões de aprovação. | Implementada |
+| Observability | `observability.py` calcula cobertura, tarefas, reservas de tokens, resultados de adaptadores e relatórios. | Implementada |
+
+A execução é supervisionada. Cada chamada de `plan` atribui até uma tarefa. O Codex ou outro cliente conduz o ciclo e pode distribuir tarefas independentes respeitando os limites. A CLI valida os retornos. As reservas de tokens são estimativas de planejamento. A medição de consumo faturado e integrações diretas com provedores de IA estão planejadas.
+
+Para mudar de provedor, implemente o [contrato de entrada e retorno](.agents/skills/security-audit/references/planner-loop.md). Para trocar uma ferramenta, preserve o resultado normalizado e o isolamento do adaptador. O controle de estado vincula cada operação à auditoria. A observabilidade usa os mesmos eventos para explicar decisões e mostrar os controles pendentes.
+
+## Experimente com dados fictícios
+
+O exemplo usa Bash e Python. Ele cria uma pasta temporária e registra uma revisão fictícia de um contrato de API. Execute na raiz deste repositório. O estado fica em `$demo/estado` para consulta.
+
+```bash
+demo=$(mktemp -d)
+mkdir "$demo/projeto"
+engine=(python3 -B -E -s .agents/skills/security-audit/scripts/engine.py)
+contexto=(--project "$demo/projeto" --state "$demo/estado" --audit exemplo)
+
+"${engine[@]}" init "${contexto[@]}" <<'JSON'
+{
+  "authorized": true, "authorization_ref": "demonstracao-ficticia",
+  "goal": "Revisar os campos da exportação",
+  "architecture": "API fictícia de pedidos",
+  "assets": [{
+    "key": "pedidos", "kind": "api", "source": "contrato fictício",
+    "confidence": "observed", "checks": ["api.fields"]
+  }]
+}
+JSON
+
+tarefa=$("${engine[@]}" plan "${contexto[@]}" </dev/null |
+  python3 -c 'import json, sys; print(json.load(sys.stdin)["task"])')
+echo "{\"task\": \"$tarefa\", \"worker\": \"api\"}" |
+  "${engine[@]}" packet "${contexto[@]}"
+
+"${engine[@]}" submit "${contexto[@]}" <<JSON
+{
+  "contract": "security-audit/v1", "task": "$tarefa", "worker": "api",
+  "result": {
+    "outcome": "approved", "confidence": "high",
+    "review": {"condition": "Campos previstos", "variations": "Resumo e detalhe", "boundaries": "Somente contrato"},
+    "summary": "O contrato fictício declara apenas o total.",
+    "limitation": "Implementação fora da amostra.",
+    "recommendation": "Manter o teste de contrato.",
+    "evidence": [{
+      "kind": "metadata", "description": "Campos previstos no exemplo",
+      "result": "A lista contém apenas total.", "artifact": "exemplo-pedidos-v1",
+      "tool": "manual", "confidence": "high", "validation": "verified"
+    }]
+  }
+}
+JSON
+
+"${engine[@]}" plan "${contexto[@]}" </dev/null
+"${engine[@]}" metrics "${contexto[@]}" </dev/null
+"${engine[@]}" report "${contexto[@]}" --format executive </dev/null
+"${engine[@]}" report "${contexto[@]}" --format technical </dev/null
+```
+
+O resultado esperado é uma tarefa concluída, um controle aprovado e zero achados confirmados na amostra. Para ver decisões use `history` com `{"kind":"Decision"}` na entrada padrão. Para avaliar a situação de outro ativo, consulte seu histórico e suas limitações antes de concluir sobre o ambiente.
+
+## Instalação, dependências e validação
+
+- O motor usa a biblioteca padrão do Python e grava um SQLite privado fora do projeto. Dispensa servidor e conta de provedor para o fluxo manual.
+- Os três adaptadores Bash são opcionais. Exigem Linux com Bubblewrap funcional e, conforme o controle, Semgrep, Gitleaks ou Trivy com base offline. Uma ferramenta ausente gera uma limitação registrada. [Limites e isolamento](.agents/skills/security-audit/references/infrastructure-security.md)
+- Para conferir o motor, execute `python3 -B -m unittest discover -s .agents/skills/security-audit/tests -v`. Os testes usam projetos fictícios, entradas simuladas e diretórios temporários.
+
+```text
+README.md
+.agents/skills/security-audit/
+├── SKILL.md                  Instruções para o Codex
+├── agents/
+│   ├── planner.md            Delegação e supervisão
+│   └── workers/              21 perfis especializados
+├── references/               Critérios, contratos e guias de revisão
+├── scripts/
+│   ├── engine.py             Entrada da CLI
+│   ├── checklist.py          Projeção de testes KitSpec
+│   ├── controls.py           Cinco verificações prioritárias
+│   ├── analysis.py           Hipóteses e cenários de risco
+│   ├── organization.py       Controles organizacionais
+│   ├── distributed.py        Modelos de eventos e transações
+│   ├── planner.py            Planejamento
+│   ├── memory.py             Histórico e integridade
+│   ├── workers.py            Especialistas e ferramentas permitidas
+│   ├── evidence.py           Achados e revalidação
+│   ├── state_machine.py      Transições e aprovação
+│   ├── observability.py      Métricas, cobertura e relatórios
+│   ├── adapters.py           Isolamento e execução de ferramentas
+│   ├── providers.py          Contrato de comunicação
+│   ├── dependency-audit.sh   Dependências
+│   ├── secrets-audit.sh      Segredos
+│   └── static-analysis.sh    Regra estática de Python
+└── tests/                    Testes de integração simulados
+```
+
+Consulte a [entrada da skill](.agents/skills/security-audit/SKILL.md) para conduzir uma revisão e a [arquitetura](.agents/skills/security-audit/references/architecture.md) para entender os limites de confiança e os pontos de extensão.

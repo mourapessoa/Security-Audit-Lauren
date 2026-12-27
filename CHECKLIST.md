@@ -1,0 +1,41 @@
+# Plano de verificação e pendências
+
+Cada conclusão vale para o artefato e a amostra indicados. O [teste de aceitação](.agents/skills/security-audit/tests/test_engine.py) usa dados fictícios. Execute `python3 -B -m unittest discover -s .agents/skills/security-audit/tests -v` a partir da raiz.
+
+## Cinco prioridades do FDE
+
+| Verificação | O que deve ser demonstrado | Evidência executável | Limite atual |
+| --- | --- | --- | --- |
+| Matriz de autorização | Duas funções, três contextos de propriedade e regressão após correção | `test_order_isolation_full_cycle` | Uma ação em SQLite fictício |
+| Correlação entre camadas | Detectar troca de tenant e distinguir ausência de amostra | `test_layers` e `test_trace_graph_and_controlled_failure` | Traces fornecidos |
+| Regras de negócio | Preservar preço, saldo, devolução e unicidade | `test_business` | Regras de exemplo |
+| Corridas | Comparar estoque atômico e leitura desatualizada | `test_race` | Uma máquina e até oito threads |
+| Segurança dos agentes | Rejeitar decisão baseada em instrução não confiável e acesso fora da tarefa | `test_agent_permissions` e `test_invalid_budget_and_permissions` | Contratos locais |
+
+## Demonstração
+
+- [x] O laboratório cria três pedidos SQLite e compara seis decisões. A versão inicial da função `Orders.allowed` aplica o papel antes da fronteira do tenant. O caso `manager/read/other-tenant` falhou.
+- [x] O motor grava o achado imediatamente, continua a avaliação, recupera uma interrupção e gera o relatório inicial. A segunda fase exige autorização simulada. A fixture corrigida rejeita o acesso indevido e passa nas seis células. O resultado original continua FAILED e o tratamento consta VERIFIED.
+- [x] Os testes simulam uma política documental sem restauração demonstrada, correlacionam condições de conta e monitoramento, impedem confirmação sem evidência e exercitam redelivery de evento.
+- [x] Os contratos de entrada, retornos, transições, aprovações e recuperação estão em [Planner Loop](.agents/skills/security-audit/references/planner-loop.md).
+
+## Critérios ainda pendentes
+
+- [ ] Medir distribuição entre máquinas com locks renováveis, heartbeat, recuperação de lease, fila persistente e consistência sob particionamento. O SQLite atual atende a um host.
+- [ ] Medir CPU, memória, custo real de IA e latência de provedores por implantação. Integrar telemetria e alertas quando houver consumidor autorizado.
+- [ ] Validar adaptadores opcionais com versões e bases offline compatíveis. Registrar limitações para cada ferramenta desconectada.
+- [ ] Avaliar contratos específicos do cliente para Supabase RLS, GraphQL, WebSocket, SAML, proxy, cache, uploads, controles de build e demais itens do catálogo. Uma linha no guia não é prova de implementação ou de cobertura em produção.
+- [ ] Validar criação automática de branch, diff e teste de regressão com revisão e autorização em repositório de laboratório. A versão atual registra autorização e recebe evidência da mudança.
+- [ ] Avaliar um ambiente administrado de múltiplos revisores com identidade, chaves e retenção. A versão atual confia no operador e na proteção do arquivo SQLite.
+
+## About do GitHub
+
+- [ ] Configurar os metadados quando houver autenticação administrativa para a API de repositórios.
+
+**Descrição sugerida**
+
+Security Intelligence para FDEs no Codex. Guardrails de desenvolvimento, revisão AppSec, matriz de autorização, governança, agentes de IA e sistemas distribuídos. Checklists executáveis, correlação de evidências, simulações locais e retestes rastreáveis.
+
+**Site** [Guia de uso](https://github.com/mourapessoa/Security-Audit-Lauren#readme)
+
+**Tópicos** `security-audit`, `appsec`, `codex-skills`, `secure-coding`, `security-intelligence`, `authorization`, `owasp`, `ai-security`, `distributed-systems`, `security-testing`, `devsecops`, `python`, `sqlite`, `forward-deployed-engineering`.
