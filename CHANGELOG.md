@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- Run `lauren audit PATH` to inventory an authorized local tree, select controls, display live progress and produce a text or JSON report with private checkpoints.
+- Add eight narrow metadata checks to the shared catalog. Mark controls requiring additional evidence for review.
+- Add optional OpenAI and Ollama prioritization with explicit consent, restricted control IDs and offline fallback. Validate HTTP contracts using simulated responses.
+- Keep the existing supervised protocol and checkpoint format. See the [CLI example](examples/audit-cli.md).
+
 ## 1.1.1
 
 - Extend Go tests across the supervisor and CLI. Exercise catalog errors, state recovery, organizational evidence, review limits, linked findings and remediation.

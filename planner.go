@@ -254,6 +254,9 @@ func (a *audit) plan() any {
 	}
 	t := &task{ID: uid(), Worker: worker, Asset: item.Asset, Test: item.ID, Check: item.Base, Finding: fid, Purpose: purpose,
 		Files: files, Tools: []string{"manual"}, Goal: a.Scope.Goal, Completion: item.Expected, Review: rules.Facets[asset.Depth], Reason: purpose + " · " + item.Title}
+	if len(a.events("Discovery")) > 0 {
+		t.Tools = []string{"local-project"}
+	}
 	reason := a.record("Decision", item.ID, item.Asset, nil, object{"reason": t.Reason, "priority": asset.Priority})
 	a.Tasks = append(a.Tasks, t)
 	a.record("Task", reason, item.Asset, t, object{"test_id": item.ID, "purpose": purpose, "finding": fid})

@@ -54,7 +54,7 @@ func TestDemo(t *testing.T) {
 	}
 }
 func TestCatalog(t *testing.T) {
-	if len(rules.Controls) != 526 || len(expand("application", []string{"bigtry", "bigtry-down", "bigtry"})) != 400 {
+	if len(rules.Controls) != 534 || len(expand("application", []string{"bigtry", "bigtry-down", "bigtry"})) != 400 {
 		t.Fatal("catalog")
 	}
 	for _, c := range rules.Controls {

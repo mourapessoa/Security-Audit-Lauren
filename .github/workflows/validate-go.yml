@@ -51,8 +51,11 @@ jobs:
         run: |
           CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/lauren" ./cmd/lauren
           cd "$RUNNER_TEMP"
-          mkdir -p context/empty/tmp
+          mkdir -p context/empty/tmp context/empty/fixture
+          printf 'package fixture\n' > context/empty/fixture/main.go
           cp lauren context/empty/
           printf 'FROM scratch\nCOPY empty/ /\nENTRYPOINT ["/lauren"]\n' > context/Dockerfile
           docker build --network none -t lauren-lab context
           docker run --rm --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=32m,uid=65534,gid=65534,mode=0700 --cap-drop ALL --user 65534:65534 lauren-lab demo
+          docker run --rm --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=32m,uid=65534,gid=65534,mode=0700 --cap-drop ALL --user 65534:65534 lauren-lab audit /fixture --state /tmp/state --format json > report.json
+          python3 -c 'import json; r=json.load(open("report.json")); assert r["processed"]==r["total"]==7 and r["counts"]["PASSED"]==2 and r["counts"]["NEEDS_REVIEW"]==5'

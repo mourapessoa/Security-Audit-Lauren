@@ -16,7 +16,7 @@ Comece pelo objetivo do desenvolvedor e pela mudança que chegará ao cliente. U
 
 ## Escolher o motor
 
-Antes de escolher o runtime, identifique as restrições do projeto e as ferramentas permitidas. Para ambientes exclusivamente Go, use [o protocolo Go](references/go-only.md) e o binário `lauren` da [distribuição separada](https://github.com/mourapessoa/Security-Audit-Lauren/blob/main/docs/go.md). Se Python ou Node estiverem proibidos, dispense os comandos dessas ferramentas. O modo Go executa um subconjunto sequencial com estado JSON e revisão supervisionada. Não misture estados dos dois motores. Se não houver executável permitido, ofereça revisão manual e explicite a limitação.
+Antes de escolher o runtime, identifique as restrições do projeto e as ferramentas permitidas. Para ambientes exclusivamente Go, use [o protocolo Go](references/go-only.md) e o binário `lauren` da [distribuição separada](https://github.com/mourapessoa/Security-Audit-Lauren/blob/main/docs/go.md). Se Python ou Node estiverem proibidos, dispense os comandos dessas ferramentas. O modo Go executa um subconjunto sequencial com estado JSON. Para uma avaliação automática de toda uma árvore local autorizada, use `lauren audit CAMINHO`. Confira o painel e apresente o relatório distinguindo itens processados, aprovados e pendentes de revisão. Se houver restrições por arquivo, use `init` com a lista autorizada. Comunique as limitações e preserve `NEEDS_REVIEW` até receber evidências apropriadas. O padrão é offline. Use IA para priorização apenas mediante autorização explícita nos termos do [protocolo Go](references/go-only.md). Não misture estados dos dois motores. Se não houver executável permitido, ofereça revisão manual e explicite a limitação.
 
 ## Listas extensas
 

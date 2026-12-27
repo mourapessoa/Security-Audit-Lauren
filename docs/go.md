@@ -6,8 +6,8 @@ A revisão usa um supervisor local e o agente que já atende ao desenvolvedor. V
 
 | Ambiente | Entrega | Verificação |
 | --- | --- | --- |
-| Linux x86-64 sem toolchain | [Executável e SKILL.md](../dist/lauren-go-1.1.1-linux-amd64.zip) | [SHA-256](../dist/lauren-go-1.1.1-linux-amd64.zip.sha256) |
-| Compilação controlada, Go 1.25+ em Linux | [Fontes Go, testes e catálogos](../dist/lauren-go-1.1.1-source.zip) | [SHA-256](../dist/lauren-go-1.1.1-source.zip.sha256) |
+| Linux x86-64 sem toolchain | [Executável e SKILL.md](../dist/lauren-go-1.2.0-linux-amd64.zip) | [SHA-256](../dist/lauren-go-1.2.0-linux-amd64.zip.sha256) |
+| Compilação controlada, Go 1.25+ em Linux | [Fontes Go, testes e catálogos](../dist/lauren-go-1.2.0-source.zip) | [SHA-256](../dist/lauren-go-1.2.0-source.zip.sha256) |
 
 Baixe a versão e o checksum em uma estação autorizada. Compare com uma cópia de confiança, verifique a integridade e extraia para uma pasta privada. Para a versão pronta, o executável é `lauren` e a entrada é `security-audit/SKILL.md`. A extração pode exigir restaurar a permissão de execução. Guarde a pasta da Skill no diretório de Skills do usuário fora do repositório, como `$HOME/.agents/skills/security-audit/`, se o host permitir. Evite duas cópias ativas de mesmo nome. Configure o caminho aprovado do binário para o agente.
 
@@ -22,6 +22,47 @@ go build -buildvcs=false -trimpath -ldflags='-s -w -buildid=' -o lauren ./cmd/la
 ```
 
 Para obter as instruções sem instalar a Skill, use `./lauren skill`. Na demonstração o motor recebe um pedido sintético, registra uma confirmação antecipada, pausa, retoma e valida outro controle. Em seguida compara uma segunda implementação que respeita a resposta do commit. O relatório deve conter um `FAILED` original, um `PASSED`, quatro evidências, `VERIFIED` no tratamento e `state` igual a `closed`. A demonstração utiliza uma pasta temporária e a remove ao terminar.
+
+## Auditoria automática local
+
+Com o executável no `PATH`, use `lauren audit .` na raiz do projeto autorizado. O argumento posicional também aceita outro diretório local. A chamada concede ao motor autorização de leitura desse recorte e de gravação do histórico privado. Se a permissão cobrir apenas uma lista de arquivos, utilize `init` e o protocolo supervisionado. Para experimentar sem projeto real, veja o [exemplo com material sintético](../examples/audit-cli.md).
+
+### O que o comando verifica
+
+1. **Inventário.** Percorre diretórios aninhados, incluindo subprojetos. Resume o conjunto como um ativo lógico. Identifica Go, Rust, Kotlin, Java, JavaScript, TypeScript, Python e PHP pelos perfis disponíveis. Conta arquivos, entradas excluídas, conteúdos lidos, manifestos, falhas de leitura e sinais de uso. Os contadores de linguagens podem incluir manifestos.
+2. **Seleção.** Nomes de caminhos, imports Go e menções a frameworks em manifestos ajudam a selecionar áreas como APIs, persistência, pagamentos, IA, containers, filas e mobile. Essas pistas podem vir de exemplos ou comentários. O JSON registra `selection.checks` e `selection.reasons`. `standard` usa o roteiro essencial, `deep` é o padrão e inclui entrega e controles adicionais. `expert` amplia as relações entre camadas e serviços quando há indícios.
+3. **Avaliação.** O mesmo Planner do fluxo supervisionado distribui os itens. Há oito [controles locais](../.agents/skills/security-audit/references/vulnerability-checklist.md) para o recorte, artefatos de teste, CODEOWNERS, CI, SECURITY.md, cabeçalhos Go, estrutura mínima de manifestos e presença de arquivos de resolução. Cada item aplicável registra uma evidência de metadados. Um manifesto inválido, um arquivo ausente ou uma amostra incompleta requer revisão. Avalie as convenções do workspace antes de concluir que existe um problema.
+4. **Relatório.** `processed` inclui itens inconclusivos. `reviewed` soma `PASSED` e `FAILED`. O modo automático só concede `PASSED` a critérios objetivos comprovados. Questões de negócio, segurança em execução e testes sem prova ficam em `NEEDS_REVIEW` com recomendação. O encerramento do ciclo é independente do tratamento de achados. O fluxo supervisionado pode registrar um achado com evidências e acompanhar a correção até o reteste.
+
+O painel atualiza `stderr` depois de cada gravação. Em um terminal interativo há uma barra de progresso. Em CI ou com `TERM=dumb` sai uma linha por item. `stdout` recebe o relatório em texto ou JSON. O código de saída 0 indica relatório produzido, inclusive com pendências. O código 2 indica interrupção ou parâmetros recusados.
+
+### Estado, retomada e limites
+
+```sh
+lauren audit . --audit entrega-42 --depth deep --format json
+lauren audit . --audit entrega-42 --resume
+lauren report --project . --state "$HOME/.lauren" --audit entrega-42
+```
+
+O ID automático aparece na primeira linha do painel. A opção `--state DIR` substitui `~/.lauren`. Escolha uma pasta privada local 0700 fora do projeto, com diretório pai existente. Grave também qualquer redirecionamento do relatório fora da árvore analisada. Cada resultado, com evidências e eventos, é gravado atomicamente. Após interrupção use a mesma versão, raiz, ID e diretório de estado. A retomada confere o inventário, reutiliza a ordem original e pula os itens já gravados. Uma mudança detectada exige novo ID. Se um operador pausou o estado, use o protocolo de retomada autorizado antes de continuar. `report` pode recuperar o registro anterior mesmo após mudanças nos arquivos.
+
+- Até 25.000 entradas visitadas, incluindo a raiz, com 2 MiB por arquivo lido e 32 MiB totais de conteúdo. Falhas de leitura e o limite de entradas aparecem no relatório e suspendem aprovações automáticas.
+- Lê conteúdo apenas de fontes `.go` para cabeçalhos e de `go.mod`, `package.json`, `composer.json`, `Cargo.toml`, `pyproject.toml`, `requirements.txt`, `pom.xml`, `build.gradle` e `build.gradle.kts` para sinais e verificações de formato quando suportadas. A impressão do inventário considera nome, tamanho e data dos arquivos incluídos, mais o hash dos conteúdos lidos. Um arquivo analisado só por metadados pode mudar sem alterar esses indicadores.
+- Exclui links, arquivos não regulares, entradas ocultas exceto `.github` e `.gitlab-ci.yml` na raiz, diretórios comuns de dependências e build e alguns formatos privados. Cada diretório ignorado conta uma vez. O estado preserva resumos e hashes, sem texto do projeto ou lista bruta de caminhos. Proteja também os resumos, pois podem revelar tecnologias utilizadas.
+- O comando não compila, não instala pacotes, não executa testes do projeto, não contata sistemas auditados e não edita arquivos da aplicação. Para aprofundar lacunas, inicie uma revisão supervisionada limitada aos artefatos autorizados.
+
+### Priorização opcional com IA
+
+Use apenas com permissão para compartilhar os IDs selecionados, que podem indicar áreas funcionais do projeto. Substitua `NOME` por um modelo disponível com suporte a JSON. Para OpenAI, configure `OPENAI_API_KEY` por um gerenciador de segredos. Para Ollama, escolha um modelo instalado localmente e verifique a política de saída do serviço.
+
+```sh
+lauren audit . --provider openai --model NOME --allow-ai
+lauren audit . --provider ollama --model NOME --allow-ai
+```
+
+Sem as opções, a execução é offline. A CLI faz no máximo uma solicitação em uma auditoria nova. Usa a [Responses API da OpenAI](https://developers.openai.com/api/docs/guides/text) com `store=false` ou a [API generate do Ollama](https://docs.ollama.com/api/generate) em `127.0.0.1:11434`. O prompt contém instruções fixas e IDs de controles. A CLI envia também o nome do modelo e as opções do pedido. Não inclua dados do cliente no nome do modelo. A conexão HTTPS precisa de certificados de confiança no sistema. O provedor pode cobrar pela chamada.
+
+O modelo só recomenda até cinco IDs distintos já presentes. A lista final conserva todos os itens e o Planner continua responsável pela distribuição. O limite de resposta é 64 KiB, com timeout de 15 segundos e sem seguir redirecionamentos. O campo `advice.status` pode indicar `offline`, `applied`, `missing-key`, `unavailable` ou `invalid-response`. Na ausência de recomendação válida, o plano original continua. A retomada usa o estado salvo e dispensa nova chamada.
 
 ## Usar no Codex
 

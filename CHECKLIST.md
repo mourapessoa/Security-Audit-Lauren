@@ -59,7 +59,18 @@ Cada conclusão vale para o artefato e a amostra indicados. O [teste de aceitaç
 
 - [x] Distribuir [binário e fontes](docs/go.md) em arquivos separados da distribuição Python.
 - [x] Conferir a política `go-only`, leitura de metadados por autorização, estados, bloqueio, pausa, retomada, entrega idempotente e reteste com dados sintéticos.
-- [x] Comparar IDs, textos e roteamento de 526 controles nos dois modos e uma rodada do contrato de revisão.
+- [x] Comparar IDs, textos e roteamento de 534 controles nos dois modos e uma rodada do contrato de revisão.
 - [ ] Medir volume sustentável por tamanho do estado JSON e testar outros sistemas e arquiteturas antes de oferecer binários adicionais.
 - [ ] Avaliar migração entre estados apenas com autorização, compatibilidade de histórico e testes de restauração.
 - [ ] Validar equivalência de hipóteses, cenários, relatórios Markdown e simulações avançadas antes de anunciá-los no modo Go.
+
+## CLI em um comando
+
+- [x] Inventariar a árvore local autorizada com limites, exclusões, tecnologias e sinais de subprojetos. Ver `TestOneCommand`, `TestPolyglotRouting` e `TestDiscoveryLimits`.
+- [x] Selecionar controles por indícios e profundidade, registrando o motivo de cada seleção. Encaminhar critérios sem comprovação para revisão.
+- [x] Executar o ciclo local, gravar cada resultado, mostrar o painel e recuperar o relatório sem repetir itens. Ver [exemplo](examples/audit-cli.md) e `TestInterruptResumeLocal`.
+- [x] Verificar as integrações de priorização da OpenAI e do Ollama com transportes simulados e testar indisponibilidade, limites e respostas inválidas.
+- [x] Exercitar as saídas interativa e em linhas para CI com `TestLiveDashboard`.
+- [ ] Validar provedores reais com modelos, permissões de envio e orçamento do operador. Medir latência e custo por chamada.
+- [ ] Expandir o inventário agregado para limites explícitos entre subprojetos de um monorepo e medir a precisão do roteamento com mais amostras.
+- [ ] Adicionar verificações locais somente onde houver critérios reproduzíveis e casos que impeçam aprovação sem prova.

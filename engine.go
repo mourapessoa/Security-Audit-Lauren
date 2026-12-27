@@ -9,7 +9,7 @@ import (
 	"slices"
 )
 
-const version = "1.1.1"
+const version = "1.2.0"
 
 type decision struct {
 	authorization
@@ -113,10 +113,19 @@ func (a *audit) report() object {
 	for _, f := range a.Findings {
 		treatments[f.ID] = f.Treatment
 	}
-	return object{"audit": a.ID, "state": a.State, "phase": a.Phase, "total": len(a.Tests), "counts": counts,
+	report := object{"audit": a.ID, "state": a.State, "phase": a.Phase, "total": len(a.Tests), "counts": counts,
 		"reviewed": counts["PASSED"] + counts["FAILED"], "processed": len(a.Tests) - counts["PENDING"] - counts["IN_PROGRESS"],
 		"remediation": treatments, "findings": a.Findings, "evidence": a.events("Evidence"), "results": a.events("Result"),
 		"validations": a.events("Validation"), "tasks": len(a.Tasks), "reserved_tokens": len(a.Tasks) * rules.Cost}
+	if events := a.events("Discovery"); len(events) > 0 {
+		snapshot := events[0].Data
+		report["discovery"] = snapshot["inventory"]
+		report["selection"] = snapshot["selection"]
+		report["advice"] = snapshot["advice"]
+		report["depth"] = snapshot["depth"]
+		report["tests"] = a.Tests
+	}
+	return report
 }
 func (a *audit) events(kind string) []event {
 	events := []event{}
@@ -160,6 +169,7 @@ func (a *audit) execute(project, op string, raw []byte) any {
 	require(a.State == "open", "Auditoria pausada ou encerrada.")
 	switch op {
 	case "plan":
+		require(len(a.events("Discovery")) == 0, "Retome o fluxo automático com audit e --resume.")
 		decode[struct{}](raw)
 		return a.plan()
 	case "packet":
@@ -187,6 +197,9 @@ func (a *audit) execute(project, op string, raw []byte) any {
 
 const help = `Lauren Security Intelligence — Go
 lauren version | catalog | demo | skill
+lauren audit CAMINHO [--depth standard|deep|expert] [--format text|json]
+  [--state DIR] [--audit ID] [--resume] [--provider openai|ollama --model NOME --allow-ai]
+Somente projeto local autorizado. Sem rede por padrão. IA opcional para priorizar controles.
 lauren OPERAÇÃO --project RAIZ --state DIRETÓRIO_PRIVADO --audit ID
 JSON em stdin. Sem entrada vale {}. Ações de leitura não executam o projeto.
 init runtime inventory plan approve packet submit cancel fail retry checklist evidence history graph
@@ -201,6 +214,8 @@ func Run(args []string, in io.Reader, out, diagnostics io.Writer) int {
 	var data any
 	var err error
 	switch args[0] {
+	case "audit":
+		return runAudit(args[1:], out, diagnostics)
 	case "version":
 		data = object{"version": version, "contract": rules.Contract, "runtime": "go"}
 	case "catalog":

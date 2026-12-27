@@ -140,7 +140,14 @@ func recoverRefusal(result *any, err *error) {
 	}
 }
 
-func transact(op, project, state, id string, raw []byte) (result any, err error) {
+func transact(op, project, state, id string, raw []byte) (any, error) {
+	return withState(op, project, state, id, raw, func(a *audit, dir string) any {
+		return a.execute(dir, op, raw)
+	})
+}
+
+// A supervised command and a local automatic step share the same lock, transaction and checkpoint.
+func withState(op, project, state, id string, raw []byte, execute func(*audit, string) any) (result any, err error) {
 	defer recoverRefusal(&result, &err)
 	require(project != "" && state != "", "Informe --project, --state e --audit.")
 	short(id)
@@ -190,7 +197,7 @@ func transact(op, project, state, id string, raw []byte) (result any, err error)
 		require(a != nil && a.Key == key && a.ID == id && a.Version == stateVersion, "Projeto, auditoria ou versão incompatível.")
 	}
 	before := len(a.History)
-	result = a.execute(project, op, raw)
+	result = execute(a, project)
 	if len(a.History) == before {
 		return result, nil
 	}

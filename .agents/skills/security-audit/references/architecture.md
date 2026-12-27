@@ -16,6 +16,10 @@ Use esta referência para adaptar a skill a outro ambiente de desenvolvimento. O
 | State Machine | [state_machine.py](../scripts/state_machine.py) confere estado, Worker, tarefa e classe da operação. | Transições e registro das decisões de aprovação. |
 | Observability | [observability.py](../scripts/observability.py) projeta controles, riscos e custos reservados. | Métricas e relatórios. |
 
+## Fluxo automático no Go
+
+`automatic.go` coordena `discovery.go` e `selection.go`. O evento Discovery registra inventário, seleção, motivos e prioridade sugerida. `provider.go` aceita, com consentimento, até cinco IDs do plano para reordenação. O Planner de `planner.go` continua como único criador de tarefas. O adaptador `local-project` produz observações limitadas ao inventário. A submissão passa por `evidence.go` antes de persistir o resultado. O painel exibe o estado gravado após cada item. Consulte [o protocolo Go](go-only.md) para distinguir os fluxos e retomar a execução.
+
 ## Fluxo e confiança
 
 O supervisor é o único cliente com acesso ao estado. Goals é o papel que interpreta o pedido. Main representa o operador e mantém os limites da conversa. O cliente recebe o resultado do Planner, entrega o pacote ao especialista e revisa a proposta antes de submetê-la. O especialista não recebe um shell do supervisor, credenciais nem acesso direto ao banco. O fluxo manual usa exatamente os mesmos campos.

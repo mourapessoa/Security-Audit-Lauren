@@ -1,5 +1,14 @@
 # Resultados de laboratório
 
+## CLI Go na versão 1.2.0
+
+Em Linux x86-64 com Go 1.26.12, os 37 testes Go de nível superior cobriram 1.360 de 1.360 instruções do pacote principal e 1 de 1 em `cmd/lauren`. O perfil foi conferido por contagem bruta com `-covermode=atomic`. Essa métrica descreve a execução do código Go durante os testes, sem medir a cobertura de segurança de um projeto.
+
+- [Exemplo da CLI](examples/audit-cli.md) com três arquivos Go e de módulo. Foram processados 10 controles, com 4 `PASSED`, 6 `NEEDS_REVIEW` e 7 evidências. Os relatórios antes e depois de `--resume` foram idênticos.
+- `TestOneCommand` verificou os oito critérios objetivos em uma árvore sintética com subprojetos. `TestInterruptResumeLocal` retomou após o primeiro item, preservou o histórico final e recusou um inventário alterado.
+- `TestProviderBoundaries` e `TestInvalidAdviceKeepsPlan` interceptaram o transporte HTTP. Nenhuma inferência real ou conexão com OpenAI e Ollama foi necessária. A aprovação de controles ficou sob responsabilidade do motor.
+- O empacotamento comparou 534 controles, seus Workers e uma rodada supervisionada com Python. Não foram feitos testes externos em aplicações.
+
 ## Cobertura Go na versão 1.1.1
 
 A suíte de 27 testes de nível superior foi executada em Linux x86-64 com Go 1.26.12, inclusive a partir do ZIP de fontes. Cada contagem representa as instruções executadas sobre o total instrumentado por `go test`.

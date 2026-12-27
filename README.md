@@ -8,7 +8,7 @@ A **security-audit** reúne práticas de segurança que um FDE precisa aplicar e
 
 Imagine uma nova rota de exportação de pedidos. O acesso depende do cliente autenticado, a resposta contém dados pessoais e o arquivo passa por um bucket. Uma única revisão pode acompanhar a autorização na API, os campos exportados, a biblioteca que gera o arquivo, as permissões do bucket e a retenção dos dados. Cada especialista usa o contexto já registrado pelos demais.
 
-[Plugin 1.1.1 em ZIP](dist/lauren-security-intelligence-1.1.1.zip) · [SHA-256](dist/lauren-security-intelligence-1.1.1.zip.sha256) · [Histórico de versões](CHANGELOG.md)
+[Plugin 1.2.0 em ZIP](dist/lauren-security-intelligence-1.2.0.zip) · [SHA-256](dist/lauren-security-intelligence-1.2.0.zip.sha256) · [Histórico de versões](CHANGELOG.md)
 
 [Catálogo no Skills.sh](https://skills.sh/mourapessoa/security-audit-lauren) · [secure-code](https://skills.sh/mourapessoa/security-audit-lauren/secure-code) · [security-audit](https://skills.sh/mourapessoa/security-audit-lauren/security-audit)
 
@@ -23,23 +23,41 @@ Para usar as duas Skills no Codex, siga a [instalação rápida](#instalação-r
 
 ## Instalação rápida
 
-### Ambiente exclusivo Go
+### Auditar um projeto com um comando
 
-Baixe [Lauren para Linux x86-64](dist/lauren-go-1.1.1-linux-amd64.zip) e confira o [SHA-256](dist/lauren-go-1.1.1-linux-amd64.zip.sha256). Extraia fora do projeto, execute `./lauren demo` e use a pasta `security-audit` incluída no pacote. A ferramenta roda sem Python, Node.js ou instalação de dependências no projeto. Também há [fontes para compilar offline](dist/lauren-go-1.1.1-source.zip).
+Baixe [Lauren 1.2.0 para Linux x86-64](dist/lauren-go-1.2.0-linux-amd64.zip), confira o [SHA-256](dist/lauren-go-1.2.0-linux-amd64.zip.sha256) e extraia em uma pasta fora do projeto. Inclua essa pasta no `PATH`. Se preferir, use o caminho absoluto do executável. O pacote inclui a Skill e roda sem Python, Node.js ou compilador. Também há [fontes para compilar offline](dist/lauren-go-1.2.0-source.zip).
 
-> $security-audit Use o motor Go com política go-only. Revise na fixture autorizada se um erro de commit chega ao chamador. Preserve o projeto e registre as limitações.
+Na raiz de **um projeto local cuja leitura integral esteja autorizada**, execute
 
-O modo Go conduz o checklist, entrega tarefas ao revisor, registra evidências, retoma o estado e acompanha o reteste. [Instalação, diferenças entre os modos e limites](docs/go.md).
+```sh
+lauren audit .
+```
 
-[Cobertura dos testes Go](RESULTADOS.md#cobertura-go-na-versão-111) na versão 1.1.1 — 900 de 900 instruções do pacote principal e 1 de 1 da CLI. O GitHub Actions verifica a contagem a cada alteração.
+A CLI inventaria a árvore, identifica indícios de tecnologias e seleciona controles com justificativas. O Planner processa um item por vez e salva os resultados em `~/.lauren`. O painel no terminal mostra progresso, verificações aprovadas, itens em revisão, evidências e correções verificadas. Ao final, o relatório explica cada resultado e indica o próximo passo.
+
+| Quero | Comando |
+| --- | --- |
+| Experimentar com dados fictícios | `lauren demo` |
+| Ampliar o roteiro e receber JSON | `lauren audit . --depth expert --format json` |
+| Retomar uma execução interrompida | `lauren audit . --audit ID --resume` |
+| Pedir priorização ao Ollama local | `lauren audit . --provider ollama --model NOME --allow-ai` |
+| Pedir priorização à OpenAI | `lauren audit . --provider openai --model NOME --allow-ai` |
+
+**Como ler o resultado.** `100%` significa que o checklist selecionado foi processado. Há oito verificações locais objetivas, aplicadas conforme a stack. Um arquivo de teste presente, por exemplo, comprova só a presença do artefato. Regras de negócio, autorização e outros controles que dependem de prova adicional ficam em `NEEDS_REVIEW`. Use a Skill com o escopo específico para aprofundar esses itens. O pacote `npx skills` instala as instruções. O executável `lauren` vem na distribuição Go acima.
+
+Se tiver autorização para arquivos específicos, use o fluxo supervisionado no Codex. Por exemplo, peça
+
+> $security-audit Use o motor Go com política go-only. Revise apenas orders.go e go.mod da fixture autorizada. Verifique se um erro de commit chega ao chamador. Preserve o projeto e registre as limitações.
+
+O padrão é offline. Com aprovação explícita, a IA recebe os identificadores dos controles selecionados e pode sugerir sua ordem. A OpenAI requer `OPENAI_API_KEY` no ambiente. [Configuração, privacidade e limites](docs/go.md) · [Exemplo reproduzível](examples/audit-cli.md) · [Cobertura dos testes Go](RESULTADOS.md#cli-go-na-versão-120)
 
 ### Instalação das duas Skills pela CLI
 
-No projeto em que deseja usar as Skills, confira a origem e instale só o que precisar. Use Git, Node.js 22.20+ e npm com `npx`. O exemplo copia as duas Skills da versão [v1.1.1](https://github.com/mourapessoa/Security-Audit-Lauren/tree/v1.1.1) para o projeto atual.
+No projeto em que deseja usar as Skills, confira a origem e instale só o que precisar. Use Git, Node.js 22.20+ e npm com `npx`. O exemplo copia as duas Skills da versão [v1.2.0](https://github.com/mourapessoa/Security-Audit-Lauren/tree/v1.2.0) para o projeto atual.
 
 ```sh
 npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren --list
-npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.1.1 --skill security-audit --skill secure-code --agent codex --project --copy
+npx skills@1.12.2 add mourapessoa/Security-Audit-Lauren@v1.2.0 --skill security-audit --skill secure-code --agent codex --project --copy
 ```
 
 Depois, peça `$security-audit Revise apenas as mudanças deste PR. Verifique o isolamento por cliente e indique o que não conseguiu comprovar.` Para aplicar os critérios antes de editar, use `$secure-code`. Consulte o [guia de instalação](docs/installation.md) para escolher outra versão, instalar manualmente ou usar outro agente.
@@ -49,7 +67,7 @@ Depois, peça `$security-audit Revise apenas as mudanças deste PR. Verifique o 
 - [checklist-bigtry · 300 itens](.agents/skills/security-audit/references/checklist-bigtry.md) reúne controles técnicos, organizacionais e distribuídos, com atenção especial às cinco prioridades.
 - [big-checklistTry-down · mais 100 itens](.agents/skills/security-audit/references/big-checklistTry-down.md) cobre lacunas em delegação, cópias restauradas, dados derivados, agentes, transições e retirada de ativos.
 
-Cada item tem ID e uma frase explicando o motivo da verificação. Peça `$security-audit Use bigtry e bigtry-down neste escopo. Registre cada controle individualmente e sinalize as evidências que faltarem.` Defina o escopo e o orçamento antes de iniciar. Na CLI use `"checks":["bigtry","bigtry-down"]`. As caixas do Markdown são o roteiro. O estado de execução é individual no SQLite. [Configuração e limites](.agents/skills/security-audit/references/planner-loop.md)
+Cada item tem ID e uma frase explicando o motivo da verificação. Peça `$security-audit Use bigtry e bigtry-down neste escopo. Registre cada controle individualmente e sinalize as evidências que faltarem.` Defina o escopo e o orçamento antes de iniciar. No `init` supervisionado use `"checks":["bigtry","bigtry-down"]`. As caixas do Markdown são o roteiro. O estado individual fica no SQLite do Python ou no JSON do Go. [Configuração e limites](.agents/skills/security-audit/references/planner-loop.md)
 
 [Plano de verificação e pendências](CHECKLIST.md) · [Resultados medidos no laboratório](RESULTADOS.md)
 
@@ -136,7 +154,7 @@ A [matriz de cobertura avançada](RESULTADOS.md#matriz-de-cobertura-avançada) d
 
 ## Como acompanhar uma avaliação
 
-Peça ao Codex “mostre os controles ainda sem evidência e as correções pendentes”. Pela CLI, consulte `matrix` para verificar cada controle, `dashboard` para ver execuções, tempos e alertas, `evidence` para localizar as provas de cada achado e `replay` para reconstruir um ponto do histórico. Veja o [protocolo de consulta](.agents/skills/security-audit/references/planner-loop.md#consultas-de-acompanhamento).
+Peça ao Codex “mostre os controles ainda sem evidência e as correções pendentes”. No modo Go, `audit` mostra o progresso em tempo real e `report` recupera o resultado. Na CLI Python, consulte `matrix` para verificar cada controle, `dashboard` para ver execuções, tempos e alertas, `evidence` para localizar as provas de cada achado e `replay` para reconstruir um ponto do histórico. Veja o [protocolo de consulta](.agents/skills/security-audit/references/planner-loop.md#consultas-de-acompanhamento).
 
 O [ensaio de capacidade](RESULTADOS.md#medição-de-capacidade) processou 10.000 unidades sintéticas com um pool de até quatro threads em um host. O [modelo de escala](.agents/skills/security-audit/references/scale.md) limita os lotes, serializa trabalho no mesmo ativo virtual e confere a integridade após falhas simuladas.
 
@@ -181,6 +199,8 @@ flowchart TD
     Monitor --> Reports["Relatórios executivo e técnico"]
 ```
 
+No comando `lauren audit`, o Intelligence Engine forma o inventário local antes do primeiro ciclo. Se a priorização por IA estiver habilitada, a sugestão chega ao Planner antes da primeira atribuição. O processamento local atualiza o painel com os resultados de cada item. O diálogo com o especialista e o reteste pertencem ao fluxo supervisionado.
+
 ### Os quatro pilares
 
 1. O **Planner** consulta o escopo, as decisões e os controles pendentes. Só ele cria tarefas. A cada retorno, decide entre priorizar outro controle, verificar uma suspeita, aguardar ou encerrar.
@@ -192,17 +212,17 @@ flowchart TD
 
 | Camada | Responsabilidade e implementação | Estado |
 | --- | --- | --- |
-| Intelligence Engine | `engine.py` coordena comandos, transações, consultas e encerramento. | Implementada |
-| Planner | `planner.py` prioriza lacunas, verifica orçamento e deduplica atribuições. | Implementada |
+| Intelligence Engine | `engine.py` coordena comandos e transações no Python. `automatic.go` conduz o ciclo local da CLI Go. | Implementada |
+| Planner | `planner.py` e `planner.go` decidem a próxima tarefa. `selection.go` propõe controles conforme o inventário. | Implementada |
 | Dual Graph | `memory.py` e projeções sobre eventos SQLite persistem relacionamentos e histórico por projeto e auditoria. | Implementada |
 | Workers | `workers.py` seleciona os 21 perfis em `agents/workers/`. O Codex ou um revisor executa a análise especializada. | Parcial |
 | Evidence | `evidence.py` registra evidências, achados, metadados HTTP minimizados e validações. | Implementada |
 | Tool Adapters | `adapters.py` oferece três verificações locais opcionais e isoladas. As demais ferramentas entram por evidência revisada. | Parcial |
-| LLM Providers | `providers.py` troca pacotes JSON com o revisor. O provedor é escolhido fora do motor. | Parcial |
+| LLM Providers | `providers.py` troca pacotes JSON com o revisor. `provider.go` integra OpenAI e Ollama para priorização opcional. | Parcial |
 | State Machine | `state_machine.py` controla pausa, retomada, atribuições e decisões de aprovação. | Implementada |
-| Observability | `observability.py` calcula cobertura, tarefas, reservas de tokens, resultados de adaptadores e relatórios. | Implementada |
+| Observability | `observability.py` calcula cobertura e reservas. A CLI Go atualiza o painel após cada resultado persistido. | Implementada |
 
-A execução é supervisionada. Cada chamada de `plan` atribui até uma tarefa. O Codex ou outro cliente conduz o ciclo e pode distribuir tarefas independentes respeitando os limites. A CLI valida os retornos. As reservas de tokens são estimativas de planejamento. A medição de consumo faturado e integrações diretas com provedores de IA estão planejadas.
+No protocolo supervisionado, cada chamada de `plan` atribui até uma tarefa. O Codex ou outro cliente conduz o ciclo e pode distribuir tarefas independentes respeitando os limites. A CLI valida os retornos. As reservas de tokens são estimativas de planejamento. A medição do consumo faturado está pendente. Em `lauren audit` o ciclo local segue automaticamente até o relatório, sem executar o projeto ou aplicar correções.
 
 Para mudar de provedor, implemente o [contrato de entrada e retorno](.agents/skills/security-audit/references/planner-loop.md). Para trocar uma ferramenta, preserve o resultado normalizado e o isolamento do adaptador. O controle de estado vincula cada operação à auditoria. A observabilidade usa os mesmos eventos para explicar decisões e mostrar os controles pendentes.
 
@@ -270,10 +290,12 @@ README.md e README.en.md
 docs/                         Instalação, compatibilidade e publicação
 examples/                     Quatro cenários sintéticos reproduzíveis
 plugin/                       Manifesto e ícone
-dist/                         Pacote versionado e checksum
 tools/                        Validação, empacotamento e visibilidade
 .github/workflows/            Testes do motor, do Go e da instalação
 go.mod e *.go                 Motor Go e testes do protocolo compartilhado
+automatic.go                  Ciclo automático, painel e relatórios
+discovery.go e selection.go   Inventário e seleção de controles
+provider.go                   Priorização opcional por IA
 cmd/lauren/main.go            Entrada da CLI Go
 dist/                         Distribuições versionadas e checksums
 .agents/skills/secure-code/   Guardrails para desenvolvimento
