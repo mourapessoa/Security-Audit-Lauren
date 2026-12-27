@@ -29,11 +29,22 @@ def record(j, audit, task, raw):
         simulations = j.rows(audit, kind="Simulation", task=task["id"])
         sim = next((e for e in simulations if e["id"] == raw["simulation"]), None)
         require(sim and kind == "control-test", "Simulação fora da tarefa.")
-        data.update(simulation=sim["id"], trace_id=sim["data"]["trace_id"],
-                    transaction_id=sim["data"]["transaction_id"], source="synthetic")
+        data.update(simulation=sim["id"], source="synthetic")
+        for field in ("trace_id", "transaction_id", "proof_sha256"):
+            if field in sim["data"]:
+                data[field] = sim["data"][field]
     if "execution_reference" in raw:
-        ref = one(raw["execution_reference"], {e["id"] for e in j.rows(audit, kind="ToolExecution", task=task["id"])})
+        executions = {e["id"]: e["data"] for e in j.rows(audit, kind="ToolExecution", task=task["id"])}
+        ref = one(raw["execution_reference"], executions)
         data["execution_reference"] = ref
+        execution = executions[ref]
+        if data["validation"] == "verified":
+            require(execution["status"] not in ("unavailable", "timeout", "error"),
+                    "Erro operacional não comprova conclusão técnica.")
+        if execution["adapter"] == "verify":
+            data["source"] = "synthetic"
+            data["incomplete"] = bool(execution.get("missing"))
+            data["divergence"] = bool(execution.get("violations"))
     if "artifact_sha256" in raw:
         require(re.fullmatch(r"[0-9a-f]{64}", raw["artifact_sha256"]), "SHA-256 do artefato inválido.")
         data["artifact_sha256"] = raw["artifact_sha256"]
@@ -92,6 +103,9 @@ def submit(j, audit, rows, task, raw):
     recommendation = note(raw["recommendation"])
     require(outcome != "approved" or any(e["validation"] == "verified" for _, e in entries),
             "Controle aprovado exige evidência verificada.")
+    if outcome == "approved":
+        require(not any(e.get("incomplete") or e.get("divergence") for _, e in entries),
+                "A prova vinculada contém lacunas ou divergências. Revise a conclusão.")
     check = task["data"]["check"]
     category = check.partition(".")[0]
     parent_finding = task["data"]["finding"]

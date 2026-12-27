@@ -88,3 +88,16 @@ O Worker pode propor `hypotheses` no objeto `result` com uma ou mais perguntas f
 Os IDs `BT-001` a `BT-300` e `BD-001` a `BD-100` são estáveis. A CLI expande `bigtry` e `bigtry-down` na inicialização. Também aceita seleções individuais no formato `auth.bt-001`. Cada linha preserva seu ID de origem, o motivo, o domínio e o contrato de resultado. Consulte `packet` para obter o texto integral do item.
 
 Como referência, para uma rodada de 400 itens em um escopo, reserve ao menos 400 ciclos e 480.000 tokens de planejamento. Proponha ao responsável um orçamento adequado antes da execução. Uma configuração de exemplo é `{"cycles":450,"per_worker":400,"token_budget":540000,"parallel":1}`. Os 50 ciclos adicionais são uma reserva para aprofundamento ou tratamento. Atribuir as duas listas a vários ativos multiplica o número de testes. Redimensione conforme a cobertura e use `budget` com autorização para rever limites. O comando `finish` impede pular coletivamente itens dessas listas.
+
+## Consultas de acompanhamento
+
+As operações abaixo usam os mesmos argumentos `--project`, `--state` e `--audit` da execução. Deixe a entrada vazia para consultar o estado atual.
+
+| Operação | Interpretação |
+| --- | --- |
+| `matrix` | Uma linha por controle do catálogo. Exibe testes selecionados, executados e sem conclusão, evidências, confirmações atuais, ativos e limitações. `coverage` divide as conclusões com evidência pelo total aplicável selecionado. `null` indica ausência de denominador. `scope` distingue os controles fora da seleção. |
+| `dashboard` | Totais por ativo, endpoint e controle, tarefas ativas, reservas, alertas de adaptador, tempos e eventos por execução. A duração inclui o tempo de espera pela resposta do Worker. |
+| `evidence` | Índice de evidências por auditoria, tarefa, ativo, Worker e achados, incluindo novos vínculos e retestes. |
+| `replay` | Recalcula métricas até o número `seq` de `history` fornecido em `{"through":25}`. Escolha um evento da auditoria após a definição dos testes. Sem número, usa o último evento. Não distribui tarefas nem repete operações. |
+
+Um controle com 100% de conclusão pode conter achados. Use `confirmed` e as limitações junto com o percentual. A contagem de itens não aplicáveis permanece separada na consulta `checklist`.

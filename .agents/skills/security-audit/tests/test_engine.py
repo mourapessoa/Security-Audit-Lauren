@@ -81,10 +81,57 @@ class EngineTests(unittest.TestCase):
         self.run_cmd("submit", validate(retest, "fixed", observed("Seis decisões de acordo com a matriz.", fixed["execution"])))
         self.assertEqual(self.run_cmd("plan")["state"], "closed")
         self.assertEqual(self.run_cmd("metrics")["remediation"][fid], "VERIFIED")
+        self.assertEqual(len([e for e in self.run_cmd("evidence") if fid in e["related_findings"]]), 3)
+        self.assertEqual(self.run_cmd("matrix")["api.object"]["confirmed"], [])
         self.assertEqual(self.run_cmd("checklist")["counts"]["FAILED"], 1)
         self.assertEqual(self.run_cmd("assessment-report"), initial)
         self.assertIn("Verificados · 1", self.run_cmd("report")["executive"])
         self.assertEqual(list((self.root / "project").iterdir()), [])
+
+    def test_read_only_checkpoint_dashboard_and_matrix(self):
+        self.start(["api.object", "api.fields"], kind="endpoint")
+        before = self.run_cmd("history")[-1]["seq"]
+        t = self.run_cmd("plan")
+        receipt = self.run_cmd("submit", response(t, "issue", findings=[finding("Isolamento")]))
+        history = self.run_cmd("history")
+        evidence = self.run_cmd("evidence")[0]
+        self.assertEqual(evidence["related_findings"], receipt["findings"])
+        self.assertEqual(evidence["task_id"], t["task"])
+        matrix = self.run_cmd("matrix")
+        self.assertEqual(matrix["api.object"]["coverage"], 1)
+        self.assertEqual(matrix["api.object"]["confirmed"], receipt["findings"])
+        self.assertEqual(matrix["api.fields"]["coverage"], 0)
+        self.assertIsNone(matrix["api.payload"]["coverage"])
+        panel = self.run_cmd("dashboard")
+        self.assertEqual(panel["endpoints_tested"], 1)
+        self.assertIn(evidence["evidence_id"], panel["executions"][0]["events"])
+        self.assertEqual(panel["executions"][0]["status"], "COMPLETED")
+        self.assertEqual(self.run_cmd("replay", {"through": before})["metrics"]["tasks"], 0)
+        self.assertEqual(self.run_cmd("replay")["metrics"], self.run_cmd("metrics"))
+        for seq in (False, "1", 0, history[-1]["seq"] + 1):
+            with self.assertRaises(ValueError):
+                self.run_cmd("replay", {"through": seq})
+        self.assertEqual(history, self.run_cmd("history"))
+
+    def test_combination_requires_its_own_evidence(self):
+        self.start(["api.object", "api.fields", "api.payload"])
+        for _ in range(2):
+            t = self.run_cmd("plan")
+            self.run_cmd("submit", response(t, "issue", findings=[finding(t["check"])]))
+        scenario = next(s for s in self.run_cmd("scenarios").values() if s["category"] == "authorization")
+        self.assertEqual(scenario["validation_status"], "THEORETICAL")
+        raw = dict(scenario, findings=scenario["related_findings"], validation_status="EVIDENCED")
+        self.assertIsNone(self.run_cmd("correlate", raw)["observed_impact"])
+        raw.update(validation_status="CONFIRMED", combined_evidence=scenario["evidence_ids"][0],
+                   observed_impact="Divergência conjunta limitada à amostra.")
+        with self.assertRaises(ValueError):
+            self.run_cmd("correlate", raw)
+        t = self.run_cmd("plan")
+        out = self.run_cmd("submit", response(t, "needs-validation", evidence=[observed("Amostra conjunta.")]))
+        raw.update(combined_evidence=out["evidence"][0])
+        saved = self.run_cmd("correlate", raw)
+        self.assertEqual(saved["validation_status"], "CONFIRMED")
+        self.assertEqual(len(self.run_cmd("history", {"kind":"Finding"})), 2)
 
     def test_catalog_routes(self):
         for check, row in catalog().items():

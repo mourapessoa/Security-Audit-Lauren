@@ -19,6 +19,9 @@ Cada conclusão vale para o artefato e a amostra indicados. O [teste de aceitaç
 - [x] Os testes simulam uma política documental sem restauração demonstrada, correlacionam condições de conta e monitoramento, impedem confirmação sem evidência e exercitam redelivery de evento.
 - [x] Os contratos de entrada, retornos, transições, aprovações e recuperação estão em [Planner Loop](.agents/skills/security-audit/references/planner-loop.md).
 
+- [x] Medir [capacidade local e recuperação](RESULTADOS.md) em dez cenários, incluindo 10.000 unidades sintéticas, erro de gravação e interrupção da conexão.
+- [x] Conferir o histórico em modo de leitura, a matriz, o painel e o índice de evidências na retomada. Exigir prova própria para confirmar o impacto combinado.
+
 ## Critérios ainda pendentes
 
 - [ ] Medir distribuição entre máquinas com locks renováveis, heartbeat, recuperação de lease, fila persistente e consistência sob particionamento. O SQLite atual atende a um host.

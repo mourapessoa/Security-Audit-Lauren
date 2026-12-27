@@ -18,7 +18,7 @@ Imagine uma nova rota de exportação de pedidos. O acesso depende do cliente au
 
 Cada item tem ID e uma frase explicando o motivo da verificação. Peça `$security-audit Use bigtry e bigtry-down neste escopo. Registre cada controle individualmente e sinalize as evidências que faltarem.` Defina o escopo e o orçamento antes de iniciar. Na CLI use `"checks":["bigtry","bigtry-down"]`. As caixas do Markdown são o roteiro. O estado de execução é individual no SQLite. [Configuração e limites](.agents/skills/security-audit/references/planner-loop.md)
 
-[Plano de verificação e pendências](CHECKLIST.md)
+[Plano de verificação e pendências](CHECKLIST.md) · [Resultados medidos no laboratório](RESULTADOS.md)
 
 ## Comece aqui
 
@@ -72,6 +72,12 @@ A operação `verify` compara decisões e invariantes sobre amostras fornecidas.
 | Business Logic | Detecta divergência de preço, reembolso, saldo e duplicidade de efeitos na fixture. |
 | Distributed Race Conditions | Duas, quatro e oito threads disputam uma unidade em memória. A versão atômica concede apenas uma reserva. |
 | AI Agent Security | Confere permissões, origem de instruções e aprovação de efeitos. A CLI recusa Worker incompatível e adaptador sem permissão. |
+
+## Como acompanhar uma avaliação
+
+Peça ao Codex “mostre os controles ainda sem evidência e as correções pendentes”. Pela CLI, consulte `matrix` para verificar cada controle, `dashboard` para ver execuções, tempos e alertas, `evidence` para localizar as provas de cada achado e `replay` para reconstruir um ponto do histórico. Veja o [protocolo de consulta](.agents/skills/security-audit/references/planner-loop.md#consultas-de-acompanhamento).
+
+O [ensaio de capacidade](RESULTADOS.md#medição-de-capacidade) processou 10.000 unidades sintéticas com um pool de até quatro threads em um host. O [modelo de escala](.agents/skills/security-audit/references/scale.md) limita os lotes, serializa trabalho no mesmo ativo virtual e confere a integridade após falhas simuladas.
 
 ## Duas fases com progresso independente
 
@@ -213,6 +219,7 @@ README.md
 │   ├── analysis.py           Hipóteses e cenários de risco
 │   ├── organization.py       Controles organizacionais
 │   ├── distributed.py        Modelos de eventos e transações
+│   ├── workload.py           Medição local de filas, lotes e recuperação
 │   ├── planner.py            Planejamento
 │   ├── memory.py             Histórico e integridade
 │   ├── workers.py            Especialistas e ferramentas permitidas

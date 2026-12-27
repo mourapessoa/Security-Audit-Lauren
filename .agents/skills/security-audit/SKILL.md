@@ -55,4 +55,4 @@ O Unified Security Intelligence reúne essas frentes no mesmo inventário. Use [
 
 ## Entrega
 
-Apresente progresso, decisões e limites durante a revisão. Ao finalizar, mostre o relatório executivo e o técnico de `report`. Destaque riscos em aberto, cobertura por ativo, evidências verificáveis, recomendações testáveis, validações e pendências. Inclua tecnologias observadas e contexto de negócio. Uma avaliação de amostra tem o alcance dos controles, artefatos e versões informados.
+Apresente progresso, decisões e limites durante a revisão. Consulte `dashboard` para acompanhar as execuções, `matrix` para distinguir controles avaliados e ausentes, `evidence` para recuperar vínculos e `replay` para comparar checkpoints. Ao finalizar, mostre o relatório executivo e o técnico de `report`. Destaque riscos em aberto, cobertura por ativo, evidências verificáveis, recomendações testáveis, validações e pendências. Inclua tecnologias observadas e contexto de negócio. Uma avaliação de amostra tem o alcance dos controles, artefatos e versões informados.

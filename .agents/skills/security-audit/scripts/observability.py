@@ -3,9 +3,9 @@ from collections import Counter
 
 from datetime import datetime
 from analysis import hypotheses, scenarios
-from checklist import SEVERITIES, progress
+from checklist import SEVERITIES, catalog, progress
 from planner import COST, current_limits, finding_status, scopes
-from state_machine import assigned, phase, results, stage, treatment
+from state_machine import assigned, phase, results, stage, task_states, treatment
 
 
 def coverage(rows):
@@ -45,11 +45,12 @@ def metrics(rows):
     active = [t["worker"] for t in tasks if t["id"] not in done]
     tools = [e["data"] for e in rows if e["kind"] == "ToolExecution"]
     simulations = [e["data"] for e in rows if e["kind"] == "Simulation"]
+    limits = current_limits(rows)
     return {"state": phase(rows), "phase": stage(rows), "tasks": len(tasks), "finished": len(done),
             "in_flight": len(active), "active_workers": active, "elapsed_s": elapsed,
-            "queue_pending": tests["counts"]["PENDING"], "backpressure": bool(active),
+            "queue_pending": tests["counts"]["PENDING"], "backpressure": bool(tests["counts"]["PENDING"] and len(active) >= limits["parallel"]),
             "completion": tests["processed"] / tests["total"], "tasks_per_second": len(done) / elapsed if elapsed else None,
-            "cycles": len(tasks), "tokens_reserved": len(tasks) * COST, "limits": current_limits(rows),
+            "cycles": len(tasks), "tokens_reserved": len(tasks) * COST, "limits": limits,
             "by_worker": dict(Counter(t["worker"] for t in tasks)), "evidence": sum(e["kind"] == "Evidence" for e in rows),
             "adapter_results": dict(Counter(t["status"] for t in tools)), "operations": len(tools) + len(simulations),
             "simulated_retries": sum(s.get("retries", 0) for s in simulations),
@@ -153,3 +154,71 @@ def reports(rows, reason=""):
         if reason:
             report.extend(["", "Encerramento · " + reason])
     return {"executive": "\n".join(executive), "technical": "\n".join(tech)}
+
+
+def matrix(rows):
+    """Separa critérios catalogados, seleção do FDE e cobertura comprovada."""
+    items = list(progress(rows)["tests"].values())
+    states = finding_status(rows)
+    output = {}
+    for control, spec in catalog().items():
+        selected = [t for t in items if t.get("base", t["check"]) == control]
+        applicable = [t for t in selected if t["status"] != "NOT_APPLICABLE"]
+        proven = [t for t in applicable if t["status"] in ("PASSED", "FAILED") and t["evidence_ids"]]
+        output[control] = {"category": control.partition(".")[0], "subcategory": spec["title"],
+            "assets": sorted({t["asset"] for t in applicable}), "tests": [t["test_id"] for t in selected],
+            "executed": [t["test_id"] for t in selected if t["status"] in ("PASSED","FAILED","NEEDS_REVIEW")],
+            "missing": [t["test_id"] for t in applicable if t not in proven],
+            "confirmed": sorted({fid for t in applicable for fid in t["finding_ids"]
+                                 if states[fid] in ("confirmed","partial","still-vulnerable")}),
+            "evidence": [eid for t in selected for eid in t["evidence_ids"]],
+            "coverage": len(proven) / len(applicable) if applicable else None,
+            "limitations": sorted({t["notes"] for t in selected if t["notes"]}),
+            "scope": "selected" if selected else "not-assessed"}
+    return output
+
+
+def dashboard(rows):
+    m = metrics(rows)
+    subjects = scopes(rows)
+    evidence_assets = {e["asset"] for e in rows if e["kind"] == "Evidence"}
+    tested = {e["asset"] for e in rows if e["kind"] == "Result" and e["data"]["outcome"] in ("approved","issue")}
+    endpoints = {k for k, spec in subjects.items() if spec["kind"] == "endpoint"}
+    matrix_view = matrix(rows)
+    status = task_states(rows)
+    done = results(rows)
+    executions = []
+    events_by_task = {}
+    for row in rows:
+        if row["task"]:
+            events_by_task.setdefault(row["task"], []).append(row["id"])
+    for task in assigned(rows):
+        tid = task["id"]
+        result = done.get(tid)
+        end = result["stamp"] if result else None
+        seconds = (datetime.fromisoformat(end) - datetime.fromisoformat(task["stamp"])).total_seconds() if end else None
+        executions.append({"audit_id":task["audit"], "decision_id":task["parent"], "task_id":tid,
+            "worker_id":task["worker"], "execution_id":task["data"]["execution_id"],
+            "correlation_id":task["data"]["correlation_id"], "asset_id":task["asset"], "start_time":task["stamp"],
+            "end_time":end, "elapsed_s":seconds, "status":status[tid], "retry_count":task["data"]["retry_count"],
+            "events": events_by_task.get(tid, [])})
+    m.update(inventoried=len(subjects), tested=len(tested), endpoints=len(endpoints),
+             endpoints_tested=len(endpoints & tested), without_evidence=sorted(set(subjects) - evidence_assets),
+             covered_controls=[k for k,v in matrix_view.items() if v["coverage"] == 1],
+             pending_controls=[k for k,v in matrix_view.items() if v["missing"]],
+             executions=executions, task_states=dict(Counter(status.values())),
+             alerts=[e["id"] for e in rows if e["kind"] == "ToolExecution" and
+                     e["data"]["status"] in ("timeout","error","unavailable")])
+    return m
+
+
+def evidence_index(rows):
+    linked = {}
+    for event in rows:
+        if event["kind"] in ("Finding", "Validation", "FindingLink"):
+            fid = event["id"] if event["kind"] == "Finding" else event["parent"]
+            for eid in event["data"]["evidence"]:
+                linked.setdefault(eid, set()).add(fid)
+    return [{"evidence_id":e["id"], "audit_id":e["audit"], "task_id":e["task"], "worker_id":e["worker"],
+             "asset_id":e["asset"], "timestamp":e["stamp"], "related_findings":sorted(linked.get(e["id"], [])),
+             **e["data"]} for e in rows if e["kind"] == "Evidence"]

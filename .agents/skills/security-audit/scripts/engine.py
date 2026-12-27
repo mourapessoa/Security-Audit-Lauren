@@ -7,10 +7,11 @@ import sys
 from adapters import run_adapter, PROGRAM
 from distributed import behavior, simulate
 from controls import verify
+from workload import run_workload
 from graphlib import TopologicalSorter
 from evidence import submit
 from memory import Journal, canonical, digest, note, one, require, short
-from observability import metrics, reports
+from observability import dashboard, evidence_index, matrix, metrics, reports
 from planner import current_limits, adapt, define_tests, limits, plan, scope_item, scopes
 from checklist import checklist, progress
 from analysis import hypotheses, correlate, scenarios, suggest_scenarios
@@ -84,6 +85,18 @@ def execute(j, audit, op, raw):
                           asset=e["asset"])
         return {"audit": audit, "state": "open"}
     state = phase(rows)
+    if op == "matrix":
+        return matrix(rows)
+    if op == "dashboard":
+        return dashboard(rows)
+    if op == "evidence":
+        return evidence_index(rows)
+    if op == "replay":
+        seq = raw.get("through", rows[-1]["seq"])
+        require(type(seq) is int and any(e["seq"] == seq for e in rows), "Checkpoint ausente nesta auditoria.")
+        snapshot = [e for e in rows if e["seq"] <= seq]
+        require(any(e["kind"] == "Test" for e in snapshot), "Escolha um checkpoint após a criação do checklist.")
+        return {"through": seq, "metrics": metrics(snapshot), "entries": len(snapshot)}
     if op == "inventory":
         return scopes(rows)
     if op == "behavior":
@@ -245,13 +258,20 @@ def execute(j, audit, op, raw):
         return {"execution": eid, **result}
     if op == "simulate":
         one("simulate", task["data"]["allowed_tools"])
-        result = simulate(raw["model"])
+        model = raw["model"]
+        signature = digest(model)
         for prior in rows:
-            if prior["kind"] == "Simulation" and prior["task"] == task["id"] and prior["data"] == result:
-                return {"simulation": prior["id"], **result}
+            if (prior["kind"] == "Simulation" and prior["task"] == task["id"]
+                    and prior["data"].get("input_sha256") == signature):
+                return {"simulation": prior["id"], **prior["data"]}
         require(count < budget, "Orçamento de operações esgotado.")
         anchor = {"asset": task["asset"], "task": task["id"], "worker": task["worker"]}
         gate(j, audit, "simulate", {}, **anchor)
+        if model.get("mode") == "workload":
+            result = run_workload(model)
+        else:
+            result = simulate(model)
+        result["input_sha256"] = signature
         eid = j.add(audit, "Simulation", result, **anchor)
         return {"simulation": eid, **result}
     if op == "scan":
@@ -274,7 +294,7 @@ def execute(j, audit, op, raw):
 
 def main():
     parser = argparse.ArgumentParser(description="Security Intelligence Engine. Entrada JSON por stdin. Saída JSON ou relatório Markdown.")
-    parser.add_argument("action", choices="init extend plan packet submit scan pause resume gate retest metrics history compare report finish budget checklist hypotheses correlate scenarios treat assessment-report simulate behavior verify approve cancel fail retry heartbeat inventory".split())
+    parser.add_argument("action", choices="init extend plan packet submit scan pause resume gate retest metrics history compare report finish budget checklist hypotheses correlate scenarios treat assessment-report simulate behavior verify approve cancel fail retry heartbeat inventory matrix dashboard evidence replay".split())
     parser.add_argument("--state", required=True, help="Diretório privado de estado fora do projeto")
     parser.add_argument("--project", required=True, help="Raiz do projeto autorizado")
     parser.add_argument("--audit", required=True, help="ID curto da auditoria")
